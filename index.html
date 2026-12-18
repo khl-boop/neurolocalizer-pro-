@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="description" content="Offline lower extremity neurologic localization guide" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="NeuroLocalizer" />
+  <title>NeuroLocalizer Pro: High-Yield Lower Extremity Localization (Residency Edition)</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% OFFLINE / ZERO CDN)
+       ========================================================================= */
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f1f5f9;
+      --bg-surface-3: #e2e8f0;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --cns: #4f46e5;
+      --cns-bg: #eef2ff;
+      --cns-border: #c7d2fe;
+      --cns-text: #3730a3;
+
+      --pns: #059669;
+      --pns-bg: #ecfdf5;
+      --pns-border: #a7f3d0;
+      --pns-text: #065f46;
+
+      --red: #e11d48;
+      --red-bg: #fff1f2;
+      --red-border: #fecdd3;
+      --red-text: #9f1239;
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #92400e;
+
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --purple-text: #5b21b6;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #090e1a;
+      --bg-surface: #111827;
+      --bg-surface-2: #1e293b;
+      --bg-surface-3: #334155;
+      --border: #334155;
+      --border-subtle: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --cns: #818cf8;
+      --cns-bg: rgba(79, 70, 229, 0.16);
+      --cns-border: rgba(129, 140, 248, 0.35);
+      --cns-text: #c7d2fe;
+
+      --pns: #34d399;
+      --pns-bg: rgba(16, 185, 129, 0.14);
+      --pns-border: rgba(52, 211, 153, 0.35);
+      --pns-text: #a7f3d0;
+
+      --red: #fb7185;
+      --red-bg: rgba(225, 29, 72, 0.16);
+      --red-border: rgba(251, 113, 133, 0.4);
+      --red-text: #fecdd3;
+
+      --amber: #fbbf24;
+      --amber-bg: rgba(217, 119, 6, 0.16);
+      --amber-border: rgba(251, 191, 36, 0.35);
+      --amber-text: #fde68a;
+
+      --purple: #a78bfa;
+      --purple-bg: rgba(124, 58, 237, 0.18);
+      --purple-border: rgba(167, 139, 250, 0.38);
+      --purple-text: #ddd6fe;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    /* =========================================================================
+       2. LAYOUT & HEADER
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #4f46e5, #0f172a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+    }
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .brand p span { color: var(--cns); font-weight: 600; }
+
+    .theme-btn {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .theme-btn:hover { border-color: var(--cns); }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .nav-tab {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { border-color: var(--cns); color: var(--text-primary); }
+    .nav-tab.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    }
+
+    .main-container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* =========================================================================
+       3. CARDS, GRIDS, BADGES & CONTROLS
+       ========================================================================= */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-12 { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    @media (min-width: 960px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-12 { grid-template-columns: 5fr 7fr; }
+      .grid-12-even { grid-template-columns: 6fr 6fr; }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+    .badge-cns { background: var(--cns-bg); color: var(--cns-text); border-color: var(--cns-border); }
+    .badge-pns { background: var(--pns-bg); color: var(--pns-text); border-color: var(--pns-border); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple-text); border-color: var(--purple-border); }
+    .badge-neutral { background: var(--bg-surface-2); color: var(--text-secondary); border-color: var(--border); }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Buttons & Pills */
+    .btn {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--cns); background: var(--cns-bg); color: var(--cns-text); }
+    .btn.active, .btn-primary {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #4338ca; color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.74rem; }
+
+    /* Form Controls */
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    select.input-select {
+      width: 100%;
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      outline: none;
+    }
+    select.input-select:focus { border-color: var(--cns); }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 7px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.77rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: border-color 0.15s;
+    }
+    .check-item:hover { border-color: var(--cns); }
+    .check-item input { margin-top: 2px; accent-color: #4f46e5; cursor: pointer; }
+
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .seg-btn {
+      flex: 1;
+      min-width: 85px;
+      text-align: center;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #fff;
+    }
+
+    /* Callout Boxes */
+    .callout {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 0.83rem;
+    }
+    .callout-red { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+    .callout-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .callout-cns { background: var(--cns-bg); border-color: var(--cns-border); color: var(--cns-text); }
+    .callout-pns { background: var(--pns-bg); border-color: var(--pns-border); color: var(--pns-text); }
+    .callout-purple { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple-text); }
+
+    .emergency-banner {
+      background: linear-gradient(135deg, #be123c, #9f1239);
+      color: #fff;
+      border-radius: 14px;
+      padding: 15px 18px;
+      border: 1px solid #fb7185;
+      box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35);
+      display: none;
+    }
+    .emergency-banner.show { display: block; }
+    .emergency-banner h3 { font-size: 0.92rem; font-weight: 800; letter-spacing: 0.03em; margin-bottom: 4px; }
+    .emergency-banner p { font-size: 0.8rem; color: #ffe4e6; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border-subtle); }
+    table.clinical-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+    table.clinical-table th {
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-weight: 700;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.clinical-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+    table.clinical-table tr:last-child td { border-bottom: none; }
+    table.clinical-table tr:hover td { background: var(--bg-surface-2); }
+
+    /* =========================================================================
+       4. SVG SPINAL CORD ATLAS & MRI OVERLAYS
+       ========================================================================= */
+    .svg-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .tract-el {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tract-el:hover { filter: brightness(1.18); stroke-width: 2.5; }
+    .tract-damaged {
+      fill: #f43f5e !important;
+      fill-opacity: 0.85 !important;
+      stroke: #fda4af !important;
+      stroke-width: 2.5 !important;
+      filter: drop-shadow(0 0 7px rgba(244, 63, 94, 0.75));
+    }
+    .tract-inspected {
+      stroke: #facc15 !important;
+      stroke-width: 3 !important;
+      filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.7));
+    }
+    .mri-overlay { display: none; pointer-events: none; }
+    .mri-overlay.active { display: inline; }
+
+    /* Pathway Nodes */
+    .pathway-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+    }
+    .pathway-node {
+      padding: 10px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .pathway-node.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+    .pathway-node .node-title { font-size: 0.78rem; font-weight: 700; }
+    .pathway-node .node-sub { font-size: 0.69rem; opacity: 0.8; margin-top: 2px; }
+
+    /* Expandable Pitfall Cards */
+    .accordion-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+    .accordion-header {
+      width: 100%;
+      background: var(--bg-surface-2);
+      border: none;
+      padding: 13px 16px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+    .accordion-body {
+      display: none;
+      padding: 14px 16px;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .accordion-item.open .accordion-body { display: block; }
+    .accordion-item.open .acc-arrow { transform: rotate(180deg); }
+    .acc-arrow { transition: transform 0.2s; font-size: 0.75rem; }
+
+    /* Quiz Options */
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--cns); background: var(--cns-bg); }
+    .quiz-opt.correct { border-color: #10b981; background: var(--pns-bg); color: var(--pns-text); font-weight: 700; }
+    .quiz-opt.wrong { border-color: #f43f5e; background: var(--red-bg); color: var(--red-text); }
+    .quiz-letter {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+    }
+
+    /* Toast notification (replaces alert) */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #4f46e5;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================= -->
+  <!-- PERSISTENT TOP HEADER                                                   -->
+  <!-- ======================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">NL</div>
+          <div>
+            <h1>NeuroLocalizer Pro <span class="badge badge-cns" style="margin-left:6px;">Residency Edition</span></h1>
+            <p>Paresis • Paresthesia • Proprioception <span>| Bedside, MRI &amp; NCS/EMG</span></p>
+          </div>
+        </div>
+        <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">
+          <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
+        </button>
+      </div>
+
+      <!-- 6-Tab Navigation Bar -->
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" onclick="switchTab('t1')" id="btn-t1">1. Bedside Localizer</button>
+        <button class="nav-tab" onclick="switchTab('t2')" id="btn-t2">2. Spinal Cord Atlas &amp; MRI</button>
+        <button class="nav-tab" onclick="switchTab('t3')" id="btn-t3">3. PNS Master Matrix</button>
+        <button class="nav-tab" onclick="switchTab('t4')" id="btn-t4">4. NCS / EMG Decoder</button>
+        <button class="nav-tab" onclick="switchTab('t5')" id="btn-t5">5. Traps &amp; Workup Builder</button>
+        <button class="nav-tab" onclick="switchTab('t6')" id="btn-t6">6. Residency Board Drill (12)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: BEDSIDE LOCALIZER (INTERACTIVE CLINICAL REASONING ENGINE)      -->
+    <!-- ===================================================================== -->
+    <section id="tab-t1" class="tab-panel active">
+      <div class="stack">
+        <!-- 14 High-Yield Presets -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">14 High-Yield Syndrome Presets</div>
+              <div class="card-sub">Click any preset to populate exam findings, or customize inputs manually below.</div>
+            </div>
+            <button class="btn btn-sm" onclick="resetLocalizer()">↺ Reset Exam</button>
+          </div>
+          <div id="presetGrid" class="row-wrap"></div>
+        </div>
+
+        <div class="grid-12">
+          <!-- Left: Interactive Exam Inputs -->
+          <div class="stack">
+            <div class="card stack">
+              <div class="card-title"><span class="badge badge-cns">P1</span> Motor (Paresis) &amp; Laterality</div>
+              <div>
+                <label class="field-label" for="t1-motor">Weakness Pattern</label>
+                <select id="t1-motor" class="input-select" onchange="runLocalizer()">
+                  <option value="none">None (Pure Sensory)</option>
+                  <option value="pyramidal">Pyramidal UMN (LE flexors &gt; extensors)</option>
+                  <option value="proximal">Proximal Symmetric (hips/thighs)</option>
+                  <option value="distal">Distal Symmetric (length-dependent)</option>
+                  <option value="focal">Focal Nerve / Single Root</option>
+                  <option value="plexus">Multi-Root / Plexus (≥2 nerves &amp; roots)</option>
+                  <option value="ahc">Pure LMN + Early Atrophy / Fasciculations</option>
+                  <option value="fatigable">Fatigable Proximal Weakness</option>
+                  <option value="functional">Inconsistent / Give-Way / Hoover (+)</option>
+                </select>
+              </div>
+              <div>
+                <span class="field-label">Laterality</span>
+                <div class="seg-group" id="lat-group">
+                  <button type="button" class="seg-btn active" onclick="setLat('unilateral', this)">Unilateral</button>
+                  <button type="button" class="seg-btn" onclick="setLat('bilat_sym', this)">Bilateral Sym.</button>
+                  <button type="button" class="seg-btn" onclick="setLat('bilat_asym', this)">Bilateral Asym.</button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="t1-reflex">Tone &amp; Reflexes</label>
+                <select id="t1-reflex" class="input-select" onchange="runLocalizer()">
+                  <option value="normal">Normal Tone &amp; 2+ Reflexes</option>
+                  <option value="hyper">Hyperreflexia / Clonus / Spasticity / Babinski (+)</option>
+                  <option value="hypo">Hyporeflexia / Areflexia / Flaccid</option>
+                  <option value="mixed">Mixed UMN + LMN (e.g., Babinski + Atrophy/Areflexia)</option>
+                  <option value="brisk_knee">Brisk Knee (3+) + Absent Ankle (0) ± Babinski</option>
+                  <option value="facilitate">Hyporeflexia with Post-Exercise Facilitation</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <div class="card-title"><span class="badge badge-pns">P2 &amp; P3</span> Paresthesia &amp; Proprioception</div>
+              <div>
+                <label class="field-label" for="t1-pain">Paresthesia / Pinprick-Temp Pattern</label>
+                <select id="t1-pain" class="input-select" onchange="runLocalizer()">
+                  <option value="intact">Intact / None</option>
+                  <option value="truncal">Truncal Sensory Level</option>
+                  <option value="contralateral">Contralateral Pain/Temp (1–2 levels below)</option>
+                  <option value="suspended">Suspended / Cape-like / Sacral Sparing</option>
+                  <option value="dermatomal">Dermatomal + Radicular Pain</option>
+                  <option value="cutaneous">Cutaneous Nerve Territory Only</option>
+                  <option value="stocking">Stocking-Glove (Length-Dependent)</option>
+                  <option value="patchy">Patchy / Asymmetric / Face-Involving</option>
+                  <option value="saddle">Saddle Anesthesia (S2–S4)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="t1-prop">Proprioception / Large-Fiber Pattern</label>
+                <select id="t1-prop" class="input-select" onchange="runLocalizer()">
+                  <option value="intact">Intact</option>
+                  <option value="stocking">Symmetric Stocking Loss</option>
+                  <option value="drg">Asymmetric Non-Length-Dependent + Romberg (+)</option>
+                  <option value="ipsi_cord">Ipsilateral Cord Loss (below level)</option>
+                  <option value="bilat_dc">Bilateral Posterior Column Loss + Romberg (+)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <div class="card-title"><span class="badge badge-amber">Signs</span> Sphincters, Bedside Signs &amp; Tempo</div>
+              <div class="check-grid">
+                <label class="check-item"><input type="checkbox" id="chk-early-inc" onchange="runLocalizer()">Early incontinence</label>
+                <label class="check-item"><input type="checkbox" id="chk-late-ret" onchange="runLocalizer()">Late flaccid retention</label>
+                <label class="check-item"><input type="checkbox" id="chk-lhermitte" onchange="runLocalizer()">Lhermitte's sign</label>
+                <label class="check-item"><input type="checkbox" id="chk-mcardle" onchange="runLocalizer()">McArdle's sign</label>
+                <label class="check-item"><input type="checkbox" id="chk-beevor" onchange="runLocalizer()">Beevor's sign (T10)</label>
+                <label class="check-item"><input type="checkbox" id="chk-steroid" onchange="runLocalizer()">Worse w/ exertion/steroids</label>
+                <label class="check-item"><input type="checkbox" id="chk-wtloss" onchange="runLocalizer()">Severe wt loss + thigh pain</label>
+                <label class="check-item"><input type="checkbox" id="chk-hoover" onchange="runLocalizer()">Hoover's sign (+)</label>
+                <label class="check-item"><input type="checkbox" id="chk-slr" onchange="runLocalizer()">SLR / Femoral stretch (+)</label>
+              </div>
+              <div>
+                <span class="field-label">Temporal Profile</span>
+                <div class="seg-group" id="tempo-group">
+                  <button type="button" class="seg-btn" onclick="setTempo('hyperacute', this)">Hyperacute<br><span style="font-weight:400;font-size:0.68rem;">&lt;24h</span></button>
+                  <button type="button" class="seg-btn" onclick="setTempo('acute', this)">Acute<br><span style="font-weight:400;font-size:0.68rem;">1d–2w</span></button>
+                  <button type="button" class="seg-btn active" onclick="setTempo('subacute', this)">Subacute<br><span style="font-weight:400;font-size:0.68rem;">2–8w</span></button>
+                  <button type="button" class="seg-btn" onclick="setTempo('chronic', this)">Chronic<br><span style="font-weight:400;font-size:0.68rem;">&gt;8w</span></button>
+                  <button type="button" class="seg-btn" onclick="setTempo('fluctuating', this)">Stepwise<br><span style="font-weight:400;font-size:0.68rem;">Fluctuating</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Real-Time Output Panel -->
+          <div class="stack">
+            <div id="t1-emergency" class="emergency-banner">
+              <h3 id="t1-emerg-title">🚨 SURGICAL / COMPRESSIVE EMERGENCY</h3>
+              <p id="t1-emerg-text"></p>
+            </div>
+
+            <div class="card stack">
+              <div class="card-header" style="margin-bottom:0;">
+                <span class="badge badge-cns" id="t1-out-comp">CNS</span>
+                <span class="badge badge-neutral mono" id="t1-out-score">Match: 95%</span>
+              </div>
+              <div>
+                <h2 id="t1-out-primary" style="font-size:1.35rem; font-weight:800; letter-spacing:-0.02em;">Select a Preset or Exam Findings</h2>
+                <div id="t1-out-secondary" style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;"></div>
+              </div>
+
+              <!-- 3 Ps Breakdown -->
+              <div class="grid-3">
+                <div class="callout callout-cns" style="padding:11px;">
+                  <div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">Paresis (Motor)</div>
+                  <div id="t1-p1" style="font-size:0.78rem;">—</div>
+                </div>
+                <div class="callout callout-pns" style="padding:11px;">
+                  <div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">Paresthesia (Pain/Temp)</div>
+                  <div id="t1-p2" style="font-size:0.78rem;">—</div>
+                </div>
+                <div class="callout callout-purple" style="padding:11px;">
+                  <div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">Proprioception</div>
+                  <div id="t1-p3" style="font-size:0.78rem;">—</div>
+                </div>
+              </div>
+
+              <!-- High-Yield Trap / Mimic Callout -->
+              <div class="callout callout-amber">
+                <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;margin-bottom:3px;">⚠️ High-Yield Clinical Trap / Mimic</div>
+                <div id="t1-trap" style="font-weight:500;">—</div>
+              </div>
+            </div>
+
+            <!-- Temporal-Profile-Stratified DDx -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Differential Diagnosis</div>
+                <span class="badge badge-neutral mono" id="t1-tempo-badge">Subacute (2–8w)</span>
+              </div>
+              <ul id="t1-ddx" style="padding-left:18px; font-size:0.83rem; color:var(--text-secondary); display:flex; flex-direction:column; gap:5px;"></ul>
+            </div>
+
+            <!-- Targeted First-Line Workup -->
+            <div class="card">
+              <div class="card-title" style="margin-bottom:12px;">Targeted First-Line Workup</div>
+              <div class="grid-3">
+                <div style="background:var(--bg-surface-2); padding:12px; border-radius:11px; border:1px solid var(--border-subtle);">
+                  <div class="badge badge-purple" style="margin-bottom:6px;">MRI Protocol</div>
+                  <div id="t1-mri" style="font-size:0.78rem; color:var(--text-secondary);"></div>
+                </div>
+                <div style="background:var(--bg-surface-2); padding:12px; border-radius:11px; border:1px solid var(--border-subtle);">
+                  <div class="badge badge-pns" style="margin-bottom:6px;">Expected NCS / EMG</div>
+                  <div id="t1-ncs" class="mono" style="font-size:0.74rem; color:var(--text-secondary);"></div>
+                </div>
+                <div style="background:var(--bg-surface-2); padding:12px; border-radius:11px; border:1px solid var(--border-subtle);">
+                  <div class="badge badge-cns" style="margin-bottom:6px;">CSF &amp; Tier-1/2 Labs</div>
+                  <div id="t1-labs" style="font-size:0.78rem; color:var(--text-secondary);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: SPINAL CORD ATLAS & AXIAL MRI PATTERNS                         -->
+    <!-- ===================================================================== -->
+    <section id="tab-t2" class="tab-panel">
+      <div class="stack">
+        <!-- Mode Switcher & Selector Bar -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Interactive Axial Spinal Cord Atlas &amp; MRI Pattern Simulator</div>
+              <div class="card-sub">Switch between clinical cord syndromes (clickable tracts) and 8 board-favorite axial T2/contrast MRI signs.</div>
+            </div>
+            <div class="seg-group" style="max-width:360px;">
+              <button class="seg-btn active" id="atlas-mode-a" onclick="setAtlasMode('syndromes')">Mode A: Tracts &amp; Syndromes</button>
+              <button class="seg-btn" id="atlas-mode-b" onclick="setAtlasMode('mri')">Mode B: 8 Axial MRI Signs</button>
+            </div>
+          </div>
+          <div id="atlas-selector-bar" class="row-wrap"></div>
+        </div>
+
+        <div class="grid-12 grid-12-even">
+          <!-- High-Precision Axial Cord SVG -->
+          <div class="card svg-box">
+            <div style="width:100%; display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); margin-bottom:6px;" class="mono">
+              <span>POSTERIOR (DORSAL)</span>
+              <span id="atlas-badge" class="badge badge-cns">Interactive Somatotopy</span>
+            </div>
+
+            <svg id="cordSVG" viewBox="0 0 540 400" style="width:100%; max-width:520px; height:auto;">
+              <!-- Outer Cord Contour -->
+              <path d="M 270 35 C 405 35, 500 105, 500 200 C 500 295, 405 365, 282 365 L 270 302 L 258 365 C 135 365, 40 295, 40 200 C 40 105, 135 35, 270 35 Z"
+                    fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+              <!-- Posterior Median Sulcus -->
+              <line x1="270" y1="35" x2="270" y2="160" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+
+              <!-- Gray Matter H-Butterfly -->
+              <path id="gray-butterfly" d="M 232 182 C 210 155, 190 105, 175 90 C 163 102, 172 150, 188 188 C 166 210, 156 262, 178 288 C 200 302, 226 268, 236 225 L 304 225 C 314 268, 340 302, 362 288 C 384 262, 374 210, 352 188 C 368 150, 377 102, 365 90 C 350 105, 330 155, 308 182 Z"
+                    fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+              <circle cx="270" cy="204" r="6" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+
+              <!-- === INTERACTIVE TRACT REGIONS === -->
+              <!-- Dorsal Columns: Gracilis (Medial = LE/S-L) -->
+              <path id="tr-gracilis-L" class="tract-el" data-tract="gracilis" onclick="inspectTract('gracilis')"
+                    d="M 268 45 C 248 45, 232 50, 226 58 L 240 155 L 268 155 Z"
+                    fill="#38bdf8" fill-opacity="0.65" stroke="#7dd3fc" stroke-width="1.5"/>
+              <path id="tr-gracilis-R" class="tract-el" data-tract="gracilis" onclick="inspectTract('gracilis')"
+                    d="M 272 45 C 292 45, 308 50, 314 58 L 300 155 L 272 155 Z"
+                    fill="#38bdf8" fill-opacity="0.65" stroke="#7dd3fc" stroke-width="1.5"/>
+
+              <!-- Dorsal Columns: Cuneatus (Lateral = UE/T-C) -->
+              <path id="tr-cuneatus-L" class="tract-el" data-tract="cuneatus" onclick="inspectTract('cuneatus')"
+                    d="M 222 59 C 198 66, 184 76, 178 86 L 210 155 L 236 155 Z"
+                    fill="#06b6d4" fill-opacity="0.55" stroke="#67e8f9" stroke-width="1.5"/>
+              <path id="tr-cuneatus-R" class="tract-el" data-tract="cuneatus" onclick="inspectTract('cuneatus')"
+                    d="M 318 59 C 342 66, 356 76, 362 86 L 330 155 L 304 155 Z"
+                    fill="#06b6d4" fill-opacity="0.55" stroke="#67e8f9" stroke-width="1.5"/>
+
+              <!-- Spinocerebellar Tracts (Lateral Rim) -->
+              <path id="tr-sct-L" class="tract-el" data-tract="sct" onclick="inspectTract('sct')"
+                    d="M 60 155 C 52 185, 52 215, 62 245 L 78 238 C 70 212, 70 188, 76 162 Z"
+                    fill="#64748b" fill-opacity="0.7" stroke="#cbd5e1" stroke-width="1"/>
+              <path id="tr-sct-R" class="tract-el" data-tract="sct" onclick="inspectTract('sct')"
+                    d="M 480 155 C 488 185, 488 215, 478 245 L 462 238 C 470 212, 470 188, 464 162 Z"
+                    fill="#64748b" fill-opacity="0.7" stroke="#cbd5e1" stroke-width="1"/>
+
+              <!-- Lateral Corticospinal Tract (Medial=C, Lateral=L/S) -->
+              <ellipse id="tr-cst-L" class="tract-el" data-tract="cst" onclick="inspectTract('cst')"
+                       cx="132" cy="175" rx="38" ry="27" transform="rotate(-14 132 175)"
+                       fill="#6366f1" fill-opacity="0.75" stroke="#a5b4fc" stroke-width="1.5"/>
+              <ellipse id="tr-cst-R" class="tract-el" data-tract="cst" onclick="inspectTract('cst')"
+                       cx="408" cy="175" rx="38" ry="27" transform="rotate(14 408 175)"
+                       fill="#6366f1" fill-opacity="0.75" stroke="#a5b4fc" stroke-width="1.5"/>
+
+              <!-- Lateral Spinothalamic Tract (Medial=C, Superficial Lateral=S) -->
+              <path id="tr-stt-L" class="tract-el" data-tract="stt" onclick="inspectTract('stt')"
+                    d="M 86 235 C 98 272, 122 302, 154 316 C 162 300, 152 270, 136 244 C 120 222, 98 220, 86 235 Z"
+                    fill="#f59e0b" fill-opacity="0.75" stroke="#fcd34d" stroke-width="1.5"/>
+              <path id="tr-stt-R" class="tract-el" data-tract="stt" onclick="inspectTract('stt')"
+                    d="M 454 235 C 442 272, 418 302, 386 316 C 378 300, 388 270, 404 244 C 420 222, 442 220, 454 235 Z"
+                    fill="#f59e0b" fill-opacity="0.75" stroke="#fcd34d" stroke-width="1.5"/>
+
+              <!-- Anterior Horn Cells -->
+              <circle id="tr-ahc-L" class="tract-el" data-tract="ahc" onclick="inspectTract('ahc')"
+                      cx="198" cy="260" r="19" fill="#10b981" fill-opacity="0.8" stroke="#6ee7b7" stroke-width="1.5"/>
+              <circle id="tr-ahc-R" class="tract-el" data-tract="ahc" onclick="inspectTract('ahc')"
+                      cx="342" cy="260" r="19" fill="#10b981" fill-opacity="0.8" stroke="#6ee7b7" stroke-width="1.5"/>
+
+              <!-- Anterior White Commissure -->
+              <rect id="tr-awc" class="tract-el" data-tract="awc" onclick="inspectTract('awc')"
+                    x="238" y="228" width="64" height="17" rx="7"
+                    fill="#a855f7" fill-opacity="0.8" stroke="#d8b4fe" stroke-width="1.5"/>
+
+              <!-- === 8 AXIAL MRI PATTERN OVERLAYS (MODE B) === -->
+              <!-- 1. Inverted-V / Rabbit Ears (B12/Cu/N2O) -->
+              <g id="mri-inverted-v" class="mri-overlay">
+                <path d="M 268 48 L 222 62 L 240 155 L 268 155 Z" fill="#e0f2fe" fill-opacity="0.92" stroke="#38bdf8" stroke-width="3"/>
+                <path d="M 272 48 L 318 62 L 300 155 L 272 155 Z" fill="#e0f2fe" fill-opacity="0.92" stroke="#38bdf8" stroke-width="3"/>
+              </g>
+              <!-- 2. Owl's Eyes / Snake Eyes (ASA Infarct / EV-D68) -->
+              <g id="mri-owls-eyes" class="mri-overlay">
+                <circle cx="198" cy="260" r="18" fill="#fef08a" fill-opacity="0.95" stroke="#f59e0b" stroke-width="3"/>
+                <circle cx="342" cy="260" r="18" fill="#fef08a" fill-opacity="0.95" stroke="#f59e0b" stroke-width="3"/>
+              </g>
+              <!-- 3. H-Sign (MOGAD Central Gray) -->
+              <g id="mri-h-sign" class="mri-overlay">
+                <path d="M 232 182 C 210 155, 190 105, 175 90 C 163 102, 172 150, 188 188 C 166 210, 156 262, 178 288 C 200 302, 226 268, 236 225 L 304 225 C 314 268, 340 302, 362 288 C 384 262, 374 210, 352 188 C 368 150, 377 102, 365 90 C 350 105, 330 155, 308 182 Z"
+                      fill="#e0e7ff" fill-opacity="0.9" stroke="#818cf8" stroke-width="3.5"/>
+              </g>
+              <!-- 4. Trident Sign (Neurosarcoidosis) -->
+              <g id="mri-trident" class="mri-overlay">
+                <path d="M 185 56 Q 270 32 355 56" fill="none" stroke="#c084fc" stroke-width="11" stroke-linecap="round"/>
+                <line x1="270" y1="45" x2="270" y2="204" stroke="#c084fc" stroke-width="10" stroke-linecap="round"/>
+                <circle cx="270" cy="204" r="14" fill="#e9d5ff" stroke="#a855f7" stroke-width="3"/>
+              </g>
+              <!-- 5. Pancake-Like Transverse Band (Spondylotic Myelopathy) -->
+              <g id="mri-pancake" class="mri-overlay">
+                <rect x="85" y="165" width="370" height="58" rx="26" fill="#f472b6" fill-opacity="0.78" stroke="#fbcfe8" stroke-width="3"/>
+              </g>
+              <!-- 6. Short-Segment Peripheral Wedge (MS) -->
+              <g id="mri-ms-wedge" class="mri-overlay">
+                <path d="M 355 62 C 425 85, 470 135, 480 185 L 375 185 L 340 120 Z" fill="#93c5fd" fill-opacity="0.88" stroke="#eff6ff" stroke-width="3"/>
+              </g>
+              <!-- 7. Central Cord LETM + Bright Spotty (NMOSD) -->
+              <g id="mri-nmosd" class="mri-overlay">
+                <ellipse cx="270" cy="204" rx="125" ry="95" fill="#c4b5fd" fill-opacity="0.65" stroke="#8b5cf6" stroke-width="3"/>
+                <circle cx="242" cy="195" r="15" fill="#ffffff" stroke="#a78bfa" stroke-width="2"/>
+                <circle cx="298" cy="212" r="12" fill="#ffffff" stroke="#a78bfa" stroke-width="2"/>
+              </g>
+              <!-- 8. Central Edema + Dorsal Flow Voids (SDAVF) -->
+              <g id="mri-sdavf" class="mri-overlay">
+                <ellipse cx="270" cy="205" rx="138" ry="102" fill="#93c5fd" fill-opacity="0.58" stroke="#60a5fa" stroke-width="3"/>
+                <circle cx="215" cy="22" r="7" fill="#020617" stroke="#f43f5e" stroke-width="2.5"/>
+                <circle cx="248" cy="18" r="8" fill="#020617" stroke="#f43f5e" stroke-width="2.5"/>
+                <circle cx="288" cy="20" r="7" fill="#020617" stroke="#f43f5e" stroke-width="2.5"/>
+                <circle cx="322" cy="24" r="6" fill="#020617" stroke="#f43f5e" stroke-width="2.5"/>
+              </g>
+
+              <!-- Somatotopy Labels -->
+              <text x="270" y="25" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">Gracilis (Medial=LE) | Cuneatus (Lateral=UE)</text>
+              <text x="132" y="172" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" pointer-events="none">Lat. CST</text>
+              <text x="132" y="185" text-anchor="middle" fill="#e0e7ff" font-size="8.5" pointer-events="none">L/S ← C</text>
+              <text x="408" y="172" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" pointer-events="none">Lat. CST</text>
+              <text x="408" y="185" text-anchor="middle" fill="#e0e7ff" font-size="8.5" pointer-events="none">C → L/S</text>
+              <text x="118" y="274" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800" pointer-events="none">STT</text>
+              <text x="118" y="286" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="700" pointer-events="none">S-Lat</text>
+              <text x="422" y="274" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800" pointer-events="none">STT</text>
+              <text x="198" y="264" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" pointer-events="none">AHC</text>
+              <text x="342" y="264" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" pointer-events="none">AHC</text>
+              <text x="270" y="240" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" pointer-events="none">AWC</text>
+              <text x="270" y="388" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">ANTERIOR (VENTRAL) • Click any tract for somatotopy</text>
+            </svg>
+          </div>
+
+          <!-- Dynamic Atlas Info Panel -->
+          <div class="card stack" id="atlas-detail-panel"></div>
+        </div>
+
+        <!-- Cord Level vs. Vertebral Body & Truncal Landmarks Card -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Cord-to-Vertebra Offset Rules &amp; Truncal Landmarks</div>
+          <div class="grid-2">
+            <div class="table-wrap">
+              <table class="clinical-table">
+                <thead><tr><th>Truncal / Reflex Landmark</th><th>Spinal Cord Level</th></tr></thead>
+                <tbody>
+                  <tr><td>Nipple line</td><td class="mono"><strong>T4</strong></td></tr>
+                  <tr><td>Xiphoid process</td><td class="mono"><strong>T7</strong></td></tr>
+                  <tr><td>Umbilicus / <strong>Beevor's sign</strong> (umbilicus pulls up on sit-up)</td><td class="mono"><strong>T10</strong></td></tr>
+                  <tr><td>Inguinal ligament</td><td class="mono"><strong>T12 / L1</strong></td></tr>
+                  <tr><td>Cremasteric reflex</td><td class="mono"><strong>L1–L2</strong></td></tr>
+                  <tr><td>Anal wink / Bulbocavernosus reflex</td><td class="mono"><strong>S2–S4</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table class="clinical-table">
+                <thead><tr><th>Vertebral Body Level</th><th>Underlying Spinal Cord Segment</th></tr></thead>
+                <tbody>
+                  <tr><td>Cervical vertebrae (C1–C7)</td><td class="mono">Add <strong>+1</strong> (e.g., C6 vert = C7 cord)</td></tr>
+                  <tr><td>Upper Thoracic (T1–T6)</td><td class="mono">Add <strong>+2</strong> (e.g., T4 vert = T6 cord)</td></tr>
+                  <tr><td>Lower Thoracic (T7–T9)</td><td class="mono">Add <strong>+3</strong> (e.g., T8 vert = T11 cord)</td></tr>
+                  <tr><td>T10–T12 vertebrae</td><td class="mono"><strong>L1–L5</strong> lumbar cord segments</td></tr>
+                  <tr><td>L1–L2 vertebrae</td><td class="mono"><strong>Conus Medullaris (S1–S5)</strong></td></tr>
+                  <tr><td>Below L2 vertebra</td><td class="mono"><strong>Cauda Equina</strong> (nerve roots only)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: PNS MASTER MATRIX (FOOT DROP, THIGH WEAKNESS, ROOTS & PLEXUS)  -->
+    <!-- ===================================================================== -->
+    <section id="tab-t3" class="tab-panel">
+      <div class="stack">
+        <!-- Algorithmic Localizer Toggle -->
+        <div class="card stack">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div class="card-title">Bedside PNS Algorithmic Localizers</div>
+              <div class="card-sub">Switch between Foot Drop and Proximal Leg / Knee Buckling localizers.</div>
+            </div>
+            <div class="seg-group" style="max-width:380px;">
+              <button class="seg-btn active" id="pns-tog-fd" onclick="setPnsTool('fd')">1. Foot Drop Localizer</button>
+              <button class="seg-btn" id="pns-tog-thigh" onclick="setPnsTool('thigh')">2. Proximal Leg / Knee Buckling</button>
+            </div>
+          </div>
+
+          <!-- TOOL 1: FOOT DROP -->
+          <div id="pns-tool-fd" class="stack">
+            <div class="pathway-row" id="fd-nodes">
+              <div class="pathway-node" id="fdn-deep"><div class="node-title">Deep Peroneal</div><div class="node-sub">TA/EHL + 1st web</div></div>
+              <div class="pathway-node" id="fdn-common"><div class="node-title">Common Peroneal</div><div class="node-sub">+ Eversion (Peronei)</div></div>
+              <div class="pathway-node" id="fdn-sciatic"><div class="node-title">Sciatic Nerve</div><div class="node-sub">+ Inversion/Hams</div></div>
+              <div class="pathway-node" id="fdn-plexus"><div class="node-title">LS Plexus</div><div class="node-sub">+ Glut Med + ↓SNAP</div></div>
+              <div class="pathway-node" id="fdn-l5"><div class="node-title">L5 Root</div><div class="node-sub">+ Glut Med + Nl SNAP</div></div>
+              <div class="pathway-node" id="fdn-umn"><div class="node-title">UMN / ALS Mimic</div><div class="node-sub">No sensory loss</div></div>
+            </div>
+            <div id="fd-output" class="callout callout-pns"></div>
+            <div class="grid-2">
+              <div class="check-grid">
+                <label class="check-item"><input type="checkbox" id="fd-ta" checked onchange="runFootDrop()">TA / EHL weak</label>
+                <label class="check-item"><input type="checkbox" id="fd-ev" onchange="runFootDrop()">Eversion (Peronei) weak</label>
+                <label class="check-item"><input type="checkbox" id="fd-inv" onchange="runFootDrop()">Inversion (Tib. Post.) weak</label>
+                <label class="check-item"><input type="checkbox" id="fd-ham" onchange="runFootDrop()">Hamstrings weak</label>
+                <label class="check-item"><input type="checkbox" id="fd-gm" onchange="runFootDrop()">Hip Abd (Glut Med) weak</label>
+                <label class="check-item"><input type="checkbox" id="fd-aj" onchange="runFootDrop()">Ankle Reflex ↓ / Absent</label>
+                <label class="check-item"><input type="checkbox" id="fd-umn" onchange="runFootDrop()">Hyperreflexia / Babinski / Fascic.</label>
+              </div>
+              <div class="stack" style="gap:10px;">
+                <div>
+                  <label class="field-label" for="fd-sens">Sensory Distribution</label>
+                  <select id="fd-sens" class="input-select" onchange="runFootDrop()">
+                    <option value="none">Intact / None</option>
+                    <option value="web1" selected>1st dorsal web space only</option>
+                    <option value="dorsum">Foot dorsum &amp; lateral calf</option>
+                    <option value="sole">Lateral calf + dorsum + sole</option>
+                    <option value="l5">Lateral calf, dorsum, great toe (spares sole)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="fd-snap">Superficial Peroneal SNAP</label>
+                  <select id="fd-snap" class="input-select mono" onchange="runFootDrop()">
+                    <option value="unk">Not yet done</option>
+                    <option value="normal">NORMAL (Preganglionic / Deep Peroneal)</option>
+                    <option value="reduced">REDUCED / ABSENT (Postganglionic)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOOL 2: PROXIMAL LEG / KNEE BUCKLING -->
+          <div id="pns-tool-thigh" class="stack" style="display:none;">
+            <div class="pathway-row" id="th-nodes">
+              <div class="pathway-node" id="thn-femoral"><div class="node-title">Femoral Nerve</div><div class="node-sub">Spares Adductors!</div></div>
+              <div class="pathway-node" id="thn-obturator"><div class="node-title">Obturator Nerve</div><div class="node-sub">Adductors only</div></div>
+              <div class="pathway-node" id="thn-plexus"><div class="node-title">Upper Lumbar Plexus</div><div class="node-sub">Quads+Add+↓SNAP</div></div>
+              <div class="pathway-node" id="thn-l34"><div class="node-title">L3–L4 Root</div><div class="node-sub">+TA, Nl SNAP, +PSP</div></div>
+              <div class="pathway-node" id="thn-myo"><div class="node-title">Myopathy / NMJ</div><div class="node-sub">Bilateral, Nl sens</div></div>
+            </div>
+            <div id="th-output" class="callout callout-cns"></div>
+            <div class="grid-2">
+              <div class="check-grid">
+                <label class="check-item"><input type="checkbox" id="th-quad" checked onchange="runThigh()">Quadriceps weak</label>
+                <label class="check-item"><input type="checkbox" id="th-ilio" onchange="runThigh()">Iliopsoas weak</label>
+                <label class="check-item"><input type="checkbox" id="th-add" onchange="runThigh()">Hip Adductors weak</label>
+                <label class="check-item"><input type="checkbox" id="th-ta" onchange="runThigh()">Tibialis Anterior (L4) weak</label>
+                <label class="check-item"><input type="checkbox" id="th-sens" checked onchange="runThigh()">Medial shin / Saphenous loss</label>
+                <label class="check-item"><input type="checkbox" id="th-kj" checked onchange="runThigh()">Knee Reflex ↓ / Absent</label>
+              </div>
+              <div class="stack" style="gap:10px;">
+                <div>
+                  <label class="field-label" for="th-snap">Saphenous SNAP</label>
+                  <select id="th-snap" class="input-select mono" onchange="runThigh()">
+                    <option value="unk">Not yet done</option>
+                    <option value="normal">NORMAL (Preganglionic L3–L4)</option>
+                    <option value="reduced">REDUCED / ABSENT (Postganglionic)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="th-psp">Lumbar Paraspinal EMG</label>
+                  <select id="th-psp" class="input-select mono" onchange="runThigh()">
+                    <option value="unk">Not yet done</option>
+                    <option value="normal">NORMAL (Plexus / Femoral)</option>
+                    <option value="abn">ABNORMAL Denervation (L3–L4 Root)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complete Lumbosacral Root Explorer (L1–S4) -->
+        <div class="grid-2">
+          <div class="card stack">
+            <div class="card-title">Lumbosacral Root Explorer (L1–S4)</div>
+            <div id="root-pills" class="row-wrap"></div>
+            <div id="root-detail" style="background:var(--bg-surface-2); padding:14px; border-radius:12px; border:1px solid var(--border-subtle); font-size:0.83rem;" class="stack"></div>
+            <div class="callout callout-amber">
+              <strong>⚠️ The Disc Level Trap (Interactive Rule):</strong><br>
+              • <strong>Posterolateral L4–L5 disc</strong> compresses the <strong>traversing L5 root</strong>.<br>
+              • <strong>Far-lateral / foraminal L4–L5 disc</strong> compresses the <strong>exiting L4 root</strong>!
+            </div>
+          </div>
+
+          <!-- High-Yield Mononeuropathy Cards -->
+          <div class="card stack">
+            <div class="card-title">High-Yield Lower Limb Mononeuropathies</div>
+            <div class="stack" style="gap:8px; font-size:0.8rem;">
+              <div style="padding:10px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <strong>Meralgia Paresthetica (LFCN, L2–L3):</strong> Pure sensory burning/numbness over anterolateral thigh; compressed at inguinal ligament. <em>Zero weakness, normal knee jerk.</em>
+              </div>
+              <div style="padding:10px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <strong>Femoral Neuropathy (Retroperitoneal Hematoma):</strong> Anticoagulated patient with flank/groin pain, weak quads ± iliopsoas, absent knee jerk, <strong>spared hip adductors</strong> (obturator).
+              </div>
+              <div style="padding:10px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <strong>Sciatic Neuropathy (Peroneal Division Vulnerability):</strong> Often mimics common peroneal palsy! <strong>Pearl:</strong> Abnormal needle EMG in the <em>short head of biceps femoris</em> (only peroneal-innervated muscle above the knee) proves a sciatic lesion.
+              </div>
+              <div style="padding:10px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <strong>Tarsal Tunnel (Tibial) vs. Saphenous vs. Sural:</strong> Tarsal tunnel = burning sole + Tinel behind medial malleolus (spares heel if calcaneal branch exits early). Saphenous = pure sensory medial shin (post-CABG/knee surgery). Sural = lateral foot/ankle.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conus vs Cauda vs LS Plexopathy Table -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Conus Medullaris vs. Cauda Equina vs. Lumbosacral Plexopathy</div>
+          <div class="table-wrap">
+            <table class="clinical-table">
+              <thead>
+                <tr>
+                  <th>Clinical Feature</th>
+                  <th>Conus Medullaris (L1–L2 Vert)</th>
+                  <th>Cauda Equina (Below L2)</th>
+                  <th>Lumbosacral Plexopathy</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Symmetry</strong></td><td>Symmetric, bilateral</td><td>Asymmetric → bilateral</td><td>Unilateral / markedly asymmetric</td></tr>
+                <tr><td><strong>Pain</strong></td><td>Mild, localized perineal/back</td><td>Severe electric radicular pain</td><td>Severe proximal thigh/hip; <strong>no spine pain</strong></td></tr>
+                <tr><td><strong>Motor &amp; Reflexes</strong></td><td>Mixed UMN+LMN (absent ankle, brisk knee, ± Babinski)</td><td>Pure LMN (flaccid, absent knee &amp; ankle)</td><td>Pure LMN across ≥2 roots &amp; ≥2 nerves</td></tr>
+                <tr><td><strong>Sensation</strong></td><td>Symmetric saddle (S2–S5)</td><td>Asymmetric saddle + dermatomal</td><td>Plexus branches; <strong>NO saddle loss</strong></td></tr>
+                <tr><td><strong>Sphincters</strong></td><td><span class="badge badge-red">Early</span> incontinence, impotence</td><td><span class="badge badge-amber">Late</span> flaccid urinary retention</td><td><span class="badge badge-pns">Intact</span></td></tr>
+                <tr><td><strong>NCS / EMG</strong></td><td class="mono">Normal SNAPs; ± paraspinals</td><td class="mono">Normal SNAPs; + paraspinals (defer if acute)</td><td class="mono"><strong>Reduced SNAPs; NORMAL paraspinals</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: ELECTRODIAGNOSTIC (NCS / EMG) DECODER                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-t4" class="tab-panel">
+      <div class="stack">
+        <!-- Interactive SNAP Law Visualizer -->
+        <div class="card stack">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div class="card-title">Interactive Preganglionic vs. Postganglionic SNAP Law Visualizer</div>
+              <div class="card-sub">Click any anatomical site along the neuraxis to inspect expected NCS/EMG findings.</div>
+            </div>
+          </div>
+          <div class="pathway-row" id="snap-nodes"></div>
+          <div id="snap-detail" class="grid-3"></div>
+        </div>
+
+        <!-- Master NCS/EMG Reference + 4 Tie-Breaker Muscles -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">Lower Extremity NCS &amp; Late Responses</div>
+            <div class="table-wrap">
+              <table class="clinical-table">
+                <thead><tr><th>Study</th><th>Root / Nerve</th><th>High-Yield Clinical Role</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono"><strong>Sural SNAP</strong></td><td>S1 / Sciatic-Tibial</td><td>Abnormal in polyneuropathy, sciatic, LS plexus; <strong>Normal in S1 root</strong>.</td></tr>
+                  <tr><td class="mono"><strong>Sup. Peroneal SNAP</strong></td><td>L5 / Common Peroneal</td><td>Abnormal in common peroneal, sciatic, plexus; <strong>Normal in L5 root</strong>.</td></tr>
+                  <tr><td class="mono"><strong>Saphenous SNAP</strong></td><td>L4 / Femoral</td><td>Abnormal in femoral/upper lumbar plexus; <strong>Normal in L4 root</strong>.</td></tr>
+                  <tr><td class="mono"><strong>Peroneal / Tibial CMAP</strong></td><td>L4–S2</td><td>Check fibular head conduction block (EDB/TA) &amp; distal axonal loss (AH).</td></tr>
+                  <tr><td class="mono"><strong>H-Reflex (Soleus)</strong></td><td>S1 Reflex Arc</td><td>Earliest abnormality in <strong>S1 radiculopathy</strong> &amp; early <strong>GBS</strong>.</td></tr>
+                  <tr><td class="mono"><strong>F-Wave</strong></td><td>Proximal Motor Roots</td><td>Prolonged/absent F-waves = earliest sign of proximal demyelination (<strong>GBS</strong>).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">The 4 "Tie-Breaker" Needle EMG Muscles</div>
+            <div class="stack" style="gap:8px; font-size:0.8rem;">
+              <div style="padding:10px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <span class="badge badge-pns mono">1. Tibialis Posterior</span> (L5, Tibial)<br>
+                Abnormal in foot drop = rules OUT common peroneal neuropathy (pushes lesion to sciatic, plexus, or L5 root).
+              </div>
+              <div style="padding:10px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <span class="badge badge-pns mono">2. Gluteus Medius / TFL</span> (L5, Superior Gluteal)<br>
+                Abnormal in foot drop = rules OUT sciatic nerve (pushes lesion to LS plexus or L5 root).
+              </div>
+              <div style="padding:10px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <span class="badge badge-pns mono">3. Short Head of Biceps Femoris</span> (Peroneal div. of Sciatic)<br>
+                Only peroneal-innervated muscle ABOVE the knee. Abnormal = proves <strong>sciatic neuropathy</strong> mimicking fibular head palsy!
+              </div>
+              <div style="padding:10px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <span class="badge badge-pns mono">4. Adductor Longus / Iliopsoas</span> (Obturator / High Femoral)<br>
+                Abnormal Adductor Longus in weak quadriceps = rules OUT femoral nerve (proves <strong>upper lumbar plexus or L2–L4 root</strong>).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Site Proprioception Comparator -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">3-Site Proprioception Loss Comparator</div>
+          <div class="table-wrap">
+            <table class="clinical-table">
+              <thead>
+                <tr><th>Feature</th><th>Large-Fiber Polyneuropathy</th><th>Sensory Ganglionopathy (DRG)</th><th>Dorsal Column Myelopathy</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Distribution</strong></td><td>Symmetric, length-dependent (stocking)</td><td>Asymmetric, patchy, non-length-dependent (± face/trunk)</td><td>Non-length-dependent, below spinal level</td></tr>
+                <tr><td><strong>Modalities</strong></td><td>Predominantly large fiber</td><td>All modalities (large &amp; small)</td><td>Pure large fiber (spares pinprick/temp)</td></tr>
+                <tr><td><strong>DTRs</strong></td><td>Reduced/absent (ankles first)</td><td>Globally absent early</td><td>Increased (if CST) or mixed</td></tr>
+                <tr><td><strong>SNAPs</strong></td><td class="mono">Reduced (length-dependent)</td><td class="mono">Diffusely absent (non-length-dep)</td><td class="mono" style="color:var(--pns);font-weight:700;">NORMAL (preganglionic)</td></tr>
+                <tr><td><strong>Classic Causes</strong></td><td>DM, CIDP, IgM anti-MAG, CMT</td><td>Sjögren, Anti-Hu, Cisplatin, B6 toxicity</td><td>B12, Cu, N₂O, Tabes, MS</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Wallerian Degeneration Timeline & Signatures -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">EMG Wallerian Degeneration Timeline &amp; Electrodiagnostic Signatures</div>
+          <div class="grid-2">
+            <div class="table-wrap">
+              <table class="clinical-table">
+                <thead><tr><th>Time Post-Injury</th><th>NCS / EMG Findings</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono"><strong>Day 0–7</strong></td><td>Reduced recruitment only; distal CMAP/SNAP still normal (Wait to test!).</td></tr>
+                  <tr><td class="mono"><strong>Day 7–14</strong></td><td>Wallerian degeneration completes: CMAP drops (day 7–9), SNAP drops (day 10–11). Paraspinal fibs begin (~day 10–14).</td></tr>
+                  <tr><td class="mono"><strong>Day 14–21+</strong></td><td>Limb fibrillations &amp; positive sharp waves (PSWs) appear (optimal window for EMG).</td></tr>
+                  <tr><td class="mono"><strong>Chronic (&gt;3–6m)</strong></td><td>Large-amplitude, long-duration, polyphasic MUAPs (collateral sprouting / reinnervation).</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <table class="clinical-table">
+                <thead><tr><th>Pathology</th><th>NCS / EMG Signature</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Axonal</strong></td><td>↓ CMAP/SNAP amplitudes; normal/near-normal CV; fibs/PSWs on EMG.</td></tr>
+                  <tr><td><strong>Demyelinating</strong></td><td>Markedly slowed CV (&lt;70% LLN), prolonged distal latency/F-waves, conduction block, temporal dispersion.</td></tr>
+                  <tr><td><strong>Myopathic</strong></td><td>Normal SNAPs; short-duration, low-amplitude polyphasic MUAPs with <strong>early recruitment</strong>.</td></tr>
+                  <tr><td><strong>NMJ (LEMS/MG)</strong></td><td>MG: &gt;10% decrement at 3 Hz RNS. LEMS: Low CMAP with <strong>&gt;100% increment</strong> post-exercise.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: CLINICAL TRAPS, MIMICS & WORKUP BUILDER                        -->
+    <!-- ===================================================================== -->
+    <section id="tab-t5" class="tab-panel">
+      <div class="stack">
+        <div class="card stack">
+          <div class="card-title">6 High-Yield Residency Pitfalls &amp; Classic Mimics (Click to Expand)</div>
+          <div id="pitfall-list" class="stack" style="gap:10px;"></div>
+        </div>
+
+        <!-- Interactive Phenotype Workup Checklist Builder -->
+        <div class="card stack">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div class="card-title">Interactive Phenotype Workup Checklist Builder</div>
+              <div class="card-sub">Select a clinical phenotype to generate an actionable Tier-1, Tier-2, MRI, and CSF order checklist.</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="copyWorkup()">📋 Copy Selected Orders</button>
+          </div>
+          <div id="workup-pills" class="row-wrap"></div>
+          <div id="workup-grid" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 6: RESIDENCY BOARD DRILL (12 VIGNETTES)                           -->
+    <!-- ===================================================================== -->
+    <section id="tab-t6" class="tab-panel">
+      <div class="stack" style="max-width:920px; margin:0 auto;">
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div>
+              <div class="card-title">Residency Board Localization Drill (12 High-Yield Vignettes)</div>
+              <div class="card-sub">Filter by topic or run all 12 cases with instant localization rationale, MRI/NCS pearls, and streak tracking.</div>
+            </div>
+            <div class="row-wrap">
+              <span class="badge badge-cns mono" id="q-score">Score: 0 / 0</span>
+              <span class="badge badge-pns mono" id="q-streak">Streak: 0 🔥</span>
+              <button class="btn btn-sm" onclick="restartQuiz()">↺ Restart</button>
+            </div>
+          </div>
+          <div id="quiz-filters" class="row-wrap"></div>
+        </div>
+
+        <div id="quiz-box" class="card stack">
+          <div class="card-header" style="margin-bottom:0;">
+            <span class="badge badge-neutral mono" id="q-num">Case 1 of 12</span>
+            <span class="badge badge-purple" id="q-topic">Topic</span>
+          </div>
+          <p id="q-stem" style="font-size:0.94rem; font-weight:500; line-height:1.6;"></p>
+          <div id="q-opts" class="stack" style="gap:9px;"></div>
+          <div id="q-feedback" style="display:none;" class="stack"></div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button id="q-next" class="btn btn-primary" style="display:none;" onclick="nextQ()">Next Case →</button>
+          </div>
+        </div>
+
+        <div id="quiz-done" class="card" style="display:none; text-align:center; padding:36px;">
+          <div style="font-size:2.4rem; margin-bottom:8px;">🧠</div>
+          <h2 style="font-size:1.4rem; font-weight:800;">Board Drill Complete!</h2>
+          <p id="q-final" style="color:var(--text-secondary); margin:10px 0 20px;"></p>
+          <button class="btn btn-primary" onclick="restartQuiz()">Restart Drill</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast">Copied to clipboard!</div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT APPLICATION ENGINE (100% SELF-CONTAINED)                     -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. THEME, TABS & TOAST
+    // =========================================================================
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeIcon').textContent = isDark ? '🌙' : '☀️';
+      document.getElementById('themeText').textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.getElementById('btn-' + id).classList.add('active');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // =========================================================================
+    // 2. TAB 1: BEDSIDE LOCALIZER (14 PRESETS + SCORING ENGINE)
+    // =========================================================================
+    let stateLat = 'unilateral';
+    let stateTempo = 'subacute';
+
+    const PRESETS = [
+      { id:'parasagittal', name:'1. Parasagittal / Bilat ACA', motor:'pyramidal', lat:'bilat_sym', reflex:'hyper', pain:'intact', prop:'intact', chks:['chk-early-inc'], tempo:'chronic' },
+      { id:'brown', name:'2. Brown-Séquard (Hemicord)', motor:'pyramidal', lat:'unilateral', reflex:'hyper', pain:'contralateral', prop:'ipsi_cord', chks:['chk-beevor'], tempo:'subacute' },
+      { id:'asa', name:'3. ASA Infarct (Anterior Cord)', motor:'pyramidal', lat:'bilat_sym', reflex:'hyper', pain:'truncal', prop:'intact', chks:['chk-early-inc'], tempo:'hyperacute' },
+      { id:'sacd', name:'4. SACD (B12 / Cu / N2O)', motor:'pyramidal', lat:'bilat_sym', reflex:'brisk_knee', pain:'intact', prop:'bilat_dc', chks:['chk-lhermitte'], tempo:'subacute' },
+      { id:'sdavf', name:'5. Spinal Dural AV Fistula', motor:'pyramidal', lat:'bilat_sym', reflex:'mixed', pain:'truncal', prop:'bilat_dc', chks:['chk-steroid','chk-early-inc'], tempo:'fluctuating' },
+      { id:'conus', name:'6. Conus Medullaris', motor:'focal', lat:'bilat_sym', reflex:'brisk_knee', pain:'saddle', prop:'intact', chks:['chk-early-inc'], tempo:'acute' },
+      { id:'cauda', name:'7. Cauda Equina (Emergent)', motor:'plexus', lat:'bilat_asym', reflex:'hypo', pain:'saddle', prop:'intact', chks:['chk-late-ret','chk-slr'], tempo:'acute' },
+      { id:'diabetic', name:'8. Diabetic Amyotrophy', motor:'plexus', lat:'unilateral', reflex:'hypo', pain:'dermatomal', prop:'intact', chks:['chk-wtloss'], tempo:'subacute' },
+      { id:'l5', name:'9. L5 Radiculopathy', motor:'focal', lat:'unilateral', reflex:'normal', pain:'dermatomal', prop:'intact', chks:['chk-slr'], tempo:'acute' },
+      { id:'peroneal', name:'10. Common Peroneal', motor:'focal', lat:'unilateral', reflex:'normal', pain:'cutaneous', prop:'intact', chks:[], tempo:'acute' },
+      { id:'drg', name:'11. DRG Ganglionopathy', motor:'none', lat:'bilat_asym', reflex:'hypo', pain:'patchy', prop:'drg', chks:[], tempo:'subacute' },
+      { id:'gbs', name:'12. GBS (AIDP) / CIDP', motor:'proximal', lat:'bilat_sym', reflex:'hypo', pain:'stocking', prop:'stocking', chks:[], tempo:'acute' },
+      { id:'als', name:'13. Flail-Leg ALS', motor:'ahc', lat:'bilat_asym', reflex:'mixed', pain:'intact', prop:'intact', chks:[], tempo:'chronic' },
+      { id:'lems', name:'14. LEMS (Paraneoplastic)', motor:'fatigable', lat:'bilat_sym', reflex:'facilitate', pain:'intact', prop:'intact', chks:[], tempo:'subacute' }
+    ];
+
+    const SYNDROME_DB = {
+      parasagittal: {
+        comp: 'CNS • Parasagittal Motor Cortex', badge: 'badge-cns',
+        primary: 'Cerebral Paraparesis (Parasagittal / Bilateral ACA)',
+        secondary: 'Alternative: Thoracic Spondylotic Myelopathy or HSP',
+        p1: 'Bilateral leg-predominant pyramidal UMN weakness (medial motor homunculus).',
+        p2: 'No truncal sensory level (distinguishes from spinal cord).',
+        p3: 'Spared unless medial parietal lobule is involved.',
+        trap: 'A falx meningioma or bilateral ACA infarct causes spastic paraparesis + urinary incontinence + abulia—ALWAYS image the brain if spine MRI is normal!',
+        ddx: { hyperacute:['Bilateral ACA infarct (azygos ACA)','Superior sagittal sinus thrombosis'], acute:['CVST','Parasagittal subdural empyema'], subacute:['Parasagittal abscess','Demyelination'], chronic:['Parasagittal falx meningioma','Normal pressure hydrocephalus (NPH)','Hereditary spastic paraplegia'], fluctuating:['Dural AVF of falx','Intermittent hydrocephalus'] },
+        mri: 'MRI Brain with & without contrast (focus on falx/parasagittal cortex) + MRV if thrombosis suspected.',
+        ncs: 'Normal CMAPs, SNAPs, and EMG.',
+        labs: 'Vascular/thrombophilia workup if CVST; neurosurgery consult if meningioma.'
+      },
+      brown: {
+        comp: 'CNS • Spinal Hemicord', badge: 'badge-cns',
+        primary: 'Brown-Séquard Syndrome (Spinal Hemicord)',
+        secondary: 'Alternative: Asymmetric Transverse Myelitis',
+        p1: 'Ipsilateral UMN weakness below lesion (lateral CST) + segmental LMN at level.',
+        p2: 'Contralateral pinprick/temp loss starting 1–2 dermatomes below lesion (crossed STT).',
+        p3: 'Ipsilateral vibration & proprioception loss below lesion (uncrossed dorsal column).',
+        trap: 'Weakness + pinprick loss in the SAME leg = Brain or PNS (NOT spinal cord). Unilateral cord lesions always dissociate motor/proprioception from pain/temp.',
+        ddx: { hyperacute:['Penetrating trauma','Spinal epidural hematoma'], acute:['Acute disc herniation','Demyelinating myelitis'], subacute:['Extramedullary meningioma/schwannoma','MS'], chronic:['Idiopathic thoracic spinal cord herniation','Extramedullary mass'], fluctuating:['MS relapse','Vascular malformation'] },
+        mri: 'MRI Thoracic/Cervical Spine w/ & w/o contrast (always image ABOVE the clinical sensory level!).',
+        ncs: 'Normal SNAPs (preganglionic lesion spares DRG).',
+        labs: 'CSF OCBs/IgG index if demyelinating; infectious/autoimmune myelitis panel.'
+      },
+      asa: {
+        comp: 'CNS • Anterior Spinal Cord', badge: 'badge-red',
+        primary: 'Anterior Spinal Artery (ASA) Infarction',
+        secondary: 'Alternative: Acute Anterior Compressive Myelopathy',
+        p1: 'Hyperacute bilateral paraparesis/paraplegia (CST + anterior horn cells).',
+        p2: 'Bilateral loss of pain & temperature below a crisp truncal sensory level.',
+        p3: 'COMPLETELY SPARED vibration & proprioception (dorsal columns supplied by posterior spinal arteries).',
+        trap: 'Hyperacute paraplegia after aortic surgery or Valsalva with preserved toe proprioception = ASA Infarct. Look for "Owl\'s Eyes" on axial T2/DWI.',
+        ddx: { hyperacute:['Anterior spinal artery infarct','Aortic dissection','Fibrocartilaginous embolism'], acute:['ASA infarct','Epidural hematoma'], subacute:['Demyelinating myelitis','SDAVF'], chronic:['Anterior osteophyte compression'], fluctuating:['Spinal TIA / aortic steal'] },
+        mri: 'Urgent MRI Thoracic/Lumbar Spine with DWI ("Owl\'s Eyes" anterior horn T2 hyperintensity) + CTA Aorta.',
+        ncs: 'Normal SNAPs; reduced CMAPs at infarcted anterior horn levels.',
+        labs: 'Vascular risk factors, coagulation panel; maintain MAP >85 mmHg & lumbar drain if post-aortic.'
+      },
+      sacd: {
+        comp: 'CNS + PNS • Posterolateral Cord', badge: 'badge-cns',
+        primary: 'Subacute Combined Degeneration (B12 / Copper / N₂O)',
+        secondary: 'Alternative: Tabes Dorsalis or HIV Vacuolar Myelopathy',
+        p1: 'Symmetric spastic paraparesis (CST) with brisk knees + absent ankles (concurrent neuropathy).',
+        p2: 'Pain/temperature spared (spinothalamic tracts intact).',
+        p3: 'Severe bilateral dorsal column vibration/proprioception loss, sensory ataxia, +Romberg.',
+        trap: 'Serum B12 can be borderline-normal (200–400 pg/mL) or normal in Nitrous Oxide toxicity—ALWAYS check Methylmalonic Acid (MMA), Homocysteine, and Serum Copper!',
+        ddx: { hyperacute:['Nitrous oxide (N₂O) toxicity'], acute:['N₂O functional B12 inactivation'], subacute:['Vitamin B12 deficiency','Copper deficiency (zinc excess/bariatric)','Methotrexate myelopathy'], chronic:['Tabes dorsalis','HIV vacuolar myelopathy','Vitamin E deficiency'], fluctuating:['Intermittent N₂O exposure'] },
+        mri: 'MRI C/T Spine: Symmetric dorsal column T2 hyperintensity ("Inverted-V / Rabbit Ears" sign).',
+        ncs: 'Normal SNAPs if pure cord; reduced sural SNAPs if coexisting axonal neuropathy.',
+        labs: 'B12, MMA, Homocysteine, Serum Copper, Ceruloplasmin, Zinc, RPR/VDRL, HIV, CBC (MCV).'
+      },
+      sdavf: {
+        comp: 'CNS • Venous Congestive Myelopathy', badge: 'badge-red',
+        primary: 'Spinal Dural Arteriovenous Fistula (SDAVF)',
+        secondary: 'Alternative: Chronic Spondylotic Myelopathy or NMOSD',
+        p1: 'Progressive/stepwise mixed UMN + LMN paraparesis worsening with exertion/walking.',
+        p2: 'Ascending patchy/truncal sensory loss involving conus/perineum.',
+        p3: 'Bilateral dorsal column impairment with gait ataxia.',
+        trap: 'STEROID CATASTROPHE TRAP: IV Methylprednisolone acutely WORSENS SDAVF by increasing venous congestion! Suspect SDAVF in older males with fluctuating myelopathy + conus edema.',
+        ddx: { hyperacute:['Intramedullary hemorrhage'], acute:['Post-steroid deterioration of SDAVF'], subacute:['SDAVF','NMOSD / MOGAD'], chronic:['SDAVF (Foix-Alajouanine)','Spondylotic myelopathy'], fluctuating:['Spinal Dural AV Fistula (classic!)','Spinal cord ischemia'] },
+        mri: 'MRI T/L Spine w/ contrast: Central cord T2 edema extending to CONUS + serpiginous dorsal flow voids → Digital Subtraction Angiography (DSA).',
+        ncs: 'Normal SNAPs; variable chronic LMN denervation if conus affected.',
+        labs: 'AVOID IV STEROIDS! Urgent interventional neuroradiology consult for spinal angiography.'
+      },
+      conus: {
+        comp: 'CNS/PNS • Conus Medullaris (L1–L2)', badge: 'badge-red',
+        primary: 'Conus Medullaris Syndrome',
+        secondary: 'Alternative: Cauda Equina Syndrome',
+        p1: 'Symmetric mild-moderate distal weakness; mixed UMN+LMN (brisk knee, absent ankle, ±Babinski).',
+        p2: 'Symmetric saddle anesthesia (S2–S5) with mild localized back/perineal pain.',
+        p3: 'Usually spared unless higher cord involved.',
+        trap: 'Conus = EARLY incontinence, SYMMETRIC saddle loss, mild pain, mixed UMN+LMN. Cauda Equina = LATE retention, ASYMMETRIC severe radicular pain, pure LMN.',
+        ddx: { hyperacute:['T12–L1 burst fracture','Epidural hematoma'], acute:['MOGAD conus myelitis (H-sign)','Central disc herniation'], subacute:['Ependymoma','Metastasis','SDAVF'], chronic:['Tethered cord','Intradural tumor'], fluctuating:['SDAVF'] },
+        mri: 'EMERGENT MRI Thoracolumbar Spine (must include T11–L2!) with & without contrast.',
+        ncs: 'Defer EMG in acute emergency. Normal SNAPs.',
+        labs: 'PVR bladder scan, MOG-IgG if non-compressive H-sign, urgent spine consult.'
+      },
+      cauda: {
+        comp: 'PNS • Cauda Equina (Below L2)', badge: 'badge-red',
+        primary: 'Cauda Equina Syndrome (Surgical Emergency)',
+        secondary: 'Alternative: Conus Medullaris or Bilateral LS Plexopathy',
+        p1: 'Asymmetric progressing to bilateral flaccid, areflexic LMN paraparesis.',
+        p2: 'Severe electric radicular pain + asymmetric saddle anesthesia (S2–S4).',
+        p3: 'Variable distal loss.',
+        trap: 'Do NOT wait for complete urinary incontinence! Post-void residual >100–200 mL + saddle hypoesthesia + severe radicular pain = Emergent MRI & surgical decompression.',
+        ddx: { hyperacute:['Massive central L4–L5 / L5–S1 disc herniation','Epidural hematoma'], acute:['Central disc herniation','Epidural abscess'], subacute:['Leptomeningeal carcinomatosis','CMV polyradiculitis (Elsberg)'], chronic:['Severe lumbar spinal stenosis','Schwannoma'], fluctuating:['Neurogenic claudication'] },
+        mri: 'EMERGENT MRI Lumbar Spine with & without contrast.',
+        ncs: 'Defer EMG acutely! Subacute: Normal SNAPs + lumbar paraspinal denervation.',
+        labs: 'PVR bladder scan, ESR/CRP/blood cultures if abscess, urgent neurosurgery.'
+      },
+      diabetic: {
+        comp: 'PNS • Lumbosacral Radiculoplexus', badge: 'badge-pns',
+        primary: 'Diabetic Amyotrophy (Bruns-Garland / DLRPN)',
+        secondary: 'Alternative: Retroperitoneal Hematoma or Malignant Plexopathy',
+        p1: 'Severe asymmetric proximal thigh/hip weakness (quads, iliopsoas, adductors) with rapid atrophy.',
+        p2: 'Severe burning anterior thigh pain + >10–15 lb unintentional weight loss.',
+        p3: 'Mild distal loss if coexisting DSPN.',
+        trap: 'Often occurs in well-controlled T2DM! Microvasculitis of the LS plexus causes dramatic weight loss and pain, frequently misdiagnosed as lumbar disc herniation.',
+        ddx: { hyperacute:['Retroperitoneal hematoma'], acute:['Ischemic plexopathy'], subacute:['Diabetic lumbosacral radiculoplexus neuropathy (DLRPN)','Non-diabetic LRPN','Malignant infiltration'], chronic:['Radiation plexopathy (myokymia, painless)'], fluctuating:['Relapsing DLRPN'] },
+        mri: 'MRI Lumbar Spine + MRI Lumbosacral Plexus w/ contrast (rule out mass/hematoma).',
+        ncs: 'Reduced Saphenous/Sural SNAPs; widespread axonal denervation across ≥2 nerves (femoral + obturator); ± paraspinals.',
+        labs: 'HbA1c, ESR/CRP, SPEP; CSF shows elevated protein without pleocytosis.'
+      },
+      l5: {
+        comp: 'PNS • L5 Nerve Root (Preganglionic)', badge: 'badge-pns',
+        primary: 'L5 Radiculopathy',
+        secondary: 'Alternative: Common Peroneal or Sciatic Neuropathy',
+        p1: 'Foot drop (EHL often weaker than TA) + weak Tibialis Posterior (inversion) + weak Gluteus Medius (hip abduction).',
+        p2: 'Radiating pain/numbness along lateral calf, dorsum of foot, and great toe (spares sole).',
+        p3: 'Intact.',
+        trap: 'DISC LEVEL TRAP: A posterolateral L4–L5 disc hits the traversing L5 root. Only a far-lateral/foraminal L4–L5 disc hits the exiting L4 root! Superficial peroneal SNAP stays NORMAL.',
+        ddx: { hyperacute:['Acute posterolateral L4–L5 disc herniation'], acute:['L4–L5 disc protrusion','Herpes zoster radiculitis'], subacute:['Foraminal stenosis','Diabetic radiculopathy'], chronic:['Degenerative lumbar spondylosis'], fluctuating:['Dynamic foraminal stenosis'] },
+        mri: 'MRI Lumbar Spine without contrast.',
+        ncs: 'NORMAL Superficial Peroneal SNAP (preganglionic!). EMG: denervation in TA, EHL, Tib. Post., Glut Med, + L5 paraspinals.',
+        labs: 'Usually none unless red flags (fever, malignancy, immunosuppression).'
+      },
+      peroneal: {
+        comp: 'PNS • Common Peroneal Nerve', badge: 'badge-pns',
+        primary: 'Common Peroneal Neuropathy (Fibular Neck)',
+        secondary: 'Alternative: Sciatic Neuropathy (Peroneal Div.) or L5 Root',
+        p1: 'Weak ankle dorsiflexion (TA/EHL) + weak foot eversion (peronei); SPARES inversion (Tib. Post.) & hip abduction.',
+        p2: 'Sensory loss over lateral calf and dorsum of foot.',
+        p3: 'Intact.',
+        trap: 'Always test Foot Inversion (Tibialis Posterior) at bedside and Short Head of Biceps Femoris on EMG to exclude a proximal Sciatic Neuropathy masquerading as fibular head palsy!',
+        ddx: { hyperacute:['Acute compression (leg crossing, casting, anesthesia)'], acute:['Rapid weight loss','Fibular neck fracture'], subacute:['Intraneural ganglion cyst','HNPP (PMP22)'], chronic:['Chronic entrapment','Schwannoma'], fluctuating:['HNPP'] },
+        mri: 'Neuromuscular ultrasound or MRI knee if ganglion cyst/mass suspected.',
+        ncs: 'Focal conduction block/slowing across fibular head; REDUCED superficial peroneal SNAP. Normal Tib. Post. & Short Head Biceps EMG.',
+        labs: 'HbA1c, B12, PMP22 genetic testing if recurrent pressure palsies.'
+      },
+      drg: {
+        comp: 'PNS • Dorsal Root Ganglion (DRG)', badge: 'badge-pns',
+        primary: 'Sensory Ganglionopathy (Neuronopathy)',
+        secondary: 'Alternative: Dorsal Column Myelopathy',
+        p1: 'Normal motor power (5/5) despite severe pseudoathetosis and inability to walk.',
+        p2: 'Asymmetric, patchy, non-length-dependent sensory loss (may involve hands, trunk, or face).',
+        p3: 'Profound asymmetric proprioception loss, sensory ataxia, +Romberg, early global areflexia.',
+        trap: 'Unlike polyneuropathy (symmetric stocking-glove) or dorsal column myelopathy (NORMAL SNAPs), DRG ganglionopathy is asymmetric, non-length-dependent, with DIFFUSELY ABSENT SNAPs!',
+        ddx: { hyperacute:['Cisplatin/oxaliplatin toxicity'], acute:['Acute immune sensory ataxic neuropathy (GD1b)'], subacute:['Paraneoplastic Anti-Hu (SCLC)','Sjögren syndrome','Vitamin B6 toxicity'], chronic:['Idiopathic','CANVAS (RFC1)','Friedreich ataxia'], fluctuating:['Autoimmune ganglionopathy'] },
+        mri: 'CT Chest / PET-CT to screen for Small Cell Lung Cancer (SCLC); Spine MRI may show secondary dorsal column T2 change.',
+        ncs: 'DIFFUSELY ABSENT / REDUCED SNAPs (non-length-dependent, upper & lower limbs); NORMAL motor CMAPs.',
+        labs: 'Anti-Hu (ANNA-1), SSA/SSB (Sjögren), Vitamin B6 level, HIV, celiac.'
+      },
+      gbs: {
+        comp: 'PNS • Polyradiculoneuropathy', badge: 'badge-pns',
+        primary: 'Guillain-Barré Syndrome (AIDP) / CIDP',
+        secondary: 'Alternative: Acute Transverse Myelitis or Botulism',
+        p1: 'Symmetric ascending proximal + distal weakness (weakness WITHOUT atrophy favors demyelination).',
+        p2: 'Distal acroparesthesias (often mild compared to motor deficit).',
+        p3: 'Symmetric stocking vibration/proprioception loss + global areflexia.',
+        trap: 'Sural-Sparing Pattern (normal sural SNAP with abnormal median/ulnar SNAPs) + prolonged/absent F-waves & H-reflexes are classic early electrodiagnostic clues for AIDP/CIDP.',
+        ddx: { hyperacute:['Hyperkalemia / periodic paralysis'], acute:['GBS (AIDP / AMAN)','Acute porphyria','Tick paralysis'], subacute:['Subacute CIDP (4–8 wks)','Vasculitic neuropathy'], chronic:['CIDP (>8 wks)','IgM anti-MAG','POEMS'], fluctuating:['Relapsing CIDP'] },
+        mri: 'MRI Lumbar Spine w/ contrast: smooth cauda equina nerve root enhancement.',
+        ncs: 'Prolonged F-waves/absent H-reflexes (earliest), slowed CV, conduction block, sural-sparing pattern.',
+        labs: 'CSF: Albuminocytologic dissociation (high protein, <5–10 WBCs); monitor FVC/NIF closely! IVIG or PLEX.'
+      },
+      als: {
+        comp: 'CNS + PNS • Motor Neuron Disease', badge: 'badge-cns',
+        primary: 'Flail-Leg ALS (Motor Neuron Disease)',
+        secondary: 'Alternative: Multifocal Motor Neuropathy (MMN) or Cervical/Lumbar Spondylosis',
+        p1: 'Asymmetric painless progressive LMN weakness + atrophy + fasciculations combined with UMN signs.',
+        p2: 'COMPLETELY SPARED pain and temperature.',
+        p3: 'COMPLETELY SPARED proprioception and vibration.',
+        trap: 'Always rule out treatable mimics: Cervical/Lumbar compressive myeloradiculopathy (MRI) and Multifocal Motor Neuropathy (Anti-GM1 + conduction block on NCS).',
+        ddx: { hyperacute:['Polio / West Nile / EV-D68'], acute:['AMAN'], subacute:['MMN (treatable!)','Paraneoplastic motor neuronopathy'], chronic:['Amyotrophic lateral sclerosis (ALS)','Spinal muscular atrophy','Kennedy disease'], fluctuating:['Myasthenia gravis'] },
+        mri: 'MRI C/T/L Spine to exclude compressive myeloradiculopathy.',
+        ncs: 'NORMAL SNAPs! EMG: widespread active denervation (fibs/PSWs) + chronic reinnervation across multiple myotomes.',
+        labs: 'Anti-GM1 antibodies, CK (mildly elevated), SPEP, TSH, B12.'
+      },
+      lems: {
+        comp: 'PNS • Presynaptic NMJ', badge: 'badge-pns',
+        primary: 'Lambert-Eaton Myasthenic Syndrome (LEMS)',
+        secondary: 'Alternative: Myasthenia Gravis or Inflammatory Myopathy',
+        p1: 'Symmetric proximal leg weakness (difficulty rising from chair) with autonomic symptoms (dry mouth).',
+        p2: 'Intact sensation.',
+        p3: 'Intact proprioception; hyporeflexia that FACILITATES after 10s maximal isometric exercise.',
+        trap: '50–60% of LEMS is paraneoplastic (Small Cell Lung Cancer). Post-exercise facilitation of reflexes & CMAP (>100% increment) distinguishes LEMS from Myasthenia Gravis.',
+        ddx: { hyperacute:['Botulism'], acute:['Myasthenic crisis'], subacute:['Paraneoplastic LEMS (SCLC)','Autoimmune LEMS','Myasthenia gravis'], chronic:['Autoimmune LEMS','Limb-girdle myopathy'], fluctuating:['LEMS','Myasthenia gravis'] },
+        mri: 'CT Chest with contrast (or PET-CT) to screen for SCLC.',
+        ncs: 'Low baseline CMAP amplitude with >100% INCREMENT after 10s brief exercise or high-frequency (20–50 Hz) RNS.',
+        labs: 'P/Q-type VGCC antibodies (85–90% sensitive), SOX1 antibodies (paraneoplastic), AChR/MuSK.'
+      }
+    };
+
+    function renderPresets() {
+      document.getElementById('presetGrid').innerHTML = PRESETS.map(p => `
+        <button class="btn btn-sm" onclick="applyPreset('${p.id}')">${p.name}</button>
+      `).join('');
+    }
+
+    function applyPreset(id) {
+      const p = PRESETS.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('t1-motor').value = p.motor;
+      document.getElementById('t1-reflex').value = p.reflex;
+      document.getElementById('t1-pain').value = p.pain;
+      document.getElementById('t1-prop').value = p.prop;
+      document.querySelectorAll('#tab-t1 input[type="checkbox"]').forEach(c => c.checked = false);
+      p.chks.forEach(cid => { const el = document.getElementById(cid); if (el) el.checked = true; });
+      stateLat = p.lat;
+      stateTempo = p.tempo;
+      syncSegButtons();
+      runLocalizer();
+    }
+
+    function resetLocalizer() {
+      document.getElementById('t1-motor').value = 'none';
+      document.getElementById('t1-reflex').value = 'normal';
+      document.getElementById('t1-pain').value = 'intact';
+      document.getElementById('t1-prop').value = 'intact';
+      document.querySelectorAll('#tab-t1 input[type="checkbox"]').forEach(c => c.checked = false);
+      stateLat = 'unilateral';
+      stateTempo = 'subacute';
+      syncSegButtons();
+      runLocalizer();
+    }
+
+    function setLat(val) { stateLat = val; syncSegButtons(); runLocalizer(); }
+    function setTempo(val) { stateTempo = val; syncSegButtons(); runLocalizer(); }
+
+    function syncSegButtons() {
+      const lats = ['unilateral', 'bilat_sym', 'bilat_asym'];
+      document.querySelectorAll('#lat-group .seg-btn').forEach((b, i) => b.classList.toggle('active', lats[i] === stateLat));
+      const tempos = ['hyperacute', 'acute', 'subacute', 'chronic', 'fluctuating'];
+      document.querySelectorAll('#tempo-group .seg-btn').forEach((b, i) => b.classList.toggle('active', tempos[i] === stateTempo));
+    }
+
+    function runLocalizer() {
+      const motor = document.getElementById('t1-motor').value;
+      const reflex = document.getElementById('t1-reflex').value;
+      const pain = document.getElementById('t1-pain').value;
+      const prop = document.getElementById('t1-prop').value;
+      const earlyInc = document.getElementById('chk-early-inc').checked;
+      const lateRet = document.getElementById('chk-late-ret').checked;
+      const steroid = document.getElementById('chk-steroid').checked;
+      const wtloss = document.getElementById('chk-wtloss').checked;
+      const hoover = document.getElementById('chk-hoover').checked;
+
+      // Emergency Banner Logic
+      const emerg = document.getElementById('t1-emergency');
+      const eTitle = document.getElementById('t1-emerg-title');
+      const eText = document.getElementById('t1-emerg-text');
+      if (steroid) {
+        emerg.classList.add('show');
+        eTitle.textContent = '🚨 SDAVF STEROID CATASTROPHE WARNING';
+        eText.textContent = 'Worsening with exertion or IV steroids is a classic red flag for Spinal Dural AV Fistula. AVOID IV methylprednisolone (worsens venous congestion) and obtain MRI T/L spine + spinal angiography.';
+      } else if (pain === 'saddle' || lateRet || (earlyInc && (pain === 'truncal' || stateTempo === 'hyperacute' || stateTempo === 'acute'))) {
+        emerg.classList.add('show');
+        eTitle.textContent = '🚨 SURGICAL / COMPRESSIVE EMERGENCY: URGENT MRI SPINE';
+        eText.textContent = 'Saddle anesthesia, urinary retention/incontinence, or acute truncal sensory level requires EMERGENT MRI of the localized spinal segment (include T11–L2 for conus), post-void residual (PVR), and immediate spine/neurosurgery consult.';
+      } else {
+        emerg.classList.remove('show');
+      }
+
+      // Score against all 14 syndromes
+      let bestKey = 'brown';
+      let bestScore = -1;
+
+      if (motor === 'functional' || hoover) {
+        renderCustomFunctional();
+        return;
+      }
+
+      PRESETS.forEach(p => {
+        let s = 0;
+        if (p.motor === motor) s += 30;
+        if (p.lat === stateLat) s += 15;
+        if (p.reflex === reflex) s += 25;
+        if (p.pain === pain) s += 30;
+        if (p.prop === prop) s += 25;
+        if (p.tempo === stateTempo) s += 10;
+        if (p.id === 'sdavf' && steroid) s += 45;
+        if (p.id === 'diabetic' && wtloss) s += 40;
+        if (p.id === 'cauda' && lateRet) s += 30;
+        if (p.id === 'conus' && earlyInc && pain === 'saddle') s += 35;
+        if (s > bestScore) { bestScore = s; bestKey = p.id; }
+      });
+
+      const pct = Math.min(99, Math.max(45, Math.round((bestScore / 135) * 100)));
+      const d = SYNDROME_DB[bestKey];
+
+      const compEl = document.getElementById('t1-out-comp');
+      compEl.className = 'badge ' + d.badge;
+      compEl.textContent = d.comp;
+      document.getElementById('t1-out-score').textContent = `Match: ${pct}%`;
+      document.getElementById('t1-out-primary').textContent = d.primary;
+      document.getElementById('t1-out-secondary').textContent = d.secondary;
+      document.getElementById('t1-p1').textContent = d.p1;
+      document.getElementById('t1-p2').textContent = d.p2;
+      document.getElementById('t1-p3').textContent = d.p3;
+      document.getElementById('t1-trap').textContent = d.trap;
+
+      const tempoNames = { hyperacute:'Hyperacute (<24h)', acute:'Acute (1d–2w)', subacute:'Subacute (2–8w)', chronic:'Chronic (>8w)', fluctuating:'Stepwise / Fluctuating' };
+      document.getElementById('t1-tempo-badge').textContent = tempoNames[stateTempo];
+      const list = d.ddx[stateTempo] || d.ddx.subacute;
+      document.getElementById('t1-ddx').innerHTML = list.map(i => `<li>${i}</li>`).join('');
+      document.getElementById('t1-mri').textContent = d.mri;
+      document.getElementById('t1-ncs').textContent = d.ncs;
+      document.getElementById('t1-labs').textContent = d.labs;
+    }
+
+    function renderCustomFunctional() {
+      document.getElementById('t1-out-comp').className = 'badge badge-purple';
+      document.getElementById('t1-out-comp').textContent = 'Functional Neurological Disorder';
+      document.getElementById('t1-out-score').textContent = 'Rule-In Sign (+)';
+      document.getElementById('t1-out-primary').textContent = 'Functional Lower Extremity Weakness (FND)';
+      document.getElementById('t1-out-secondary').textContent = 'Confirm absence of structural overlay';
+      document.getElementById('t1-p1').textContent = 'Positive Hoover\'s sign (hip extension normalizes with contralateral hip flexion) or give-way weakness.';
+      document.getElementById('t1-p2').textContent = 'Non-anatomical or midline-splitting sensory loss.';
+      document.getElementById('t1-p3').textContent = 'Variable; normal gait mechanics when distracted.';
+      document.getElementById('t1-trap').textContent = 'FND is a positive RULE-IN diagnosis (Hoover\'s, Hip Abductor sign), not a diagnosis of exclusion. Communicate diagnosis clearly & refer to specialized neuro-PT.';
+      document.getElementById('t1-ddx').innerHTML = '<li>Functional neurological symptom disorder</li><li>Functional overlay on underlying structural radiculopathy</li>';
+      document.getElementById('t1-mri').textContent = 'Avoid repeated unnecessary MRI once red flags are excluded.';
+      document.getElementById('t1-ncs').textContent = 'Normal CMAPs, SNAPs, and MUAPs (reduced voluntary recruitment).';
+      document.getElementById('t1-labs').textContent = 'Routine labs only as clinically indicated.';
+    }
+
+    // =========================================================================
+    // 3. TAB 2: SPINAL CORD ATLAS & 8 AXIAL MRI PATTERNS
+    // =========================================================================
+    let atlasMode = 'syndromes';
+
+    const CORD_SYNDROMES = [
+      { id:'complete', label:'Complete Transverse', tracts:['tr-gracilis-L','tr-gracilis-R','tr-cuneatus-L','tr-cuneatus-R','tr-cst-L','tr-cst-R','tr-stt-L','tr-stt-R','tr-ahc-L','tr-ahc-R','tr-awc'], desc:'Bilateral UMN paraparesis, bilateral loss of all sensory modalities below a truncal level, and acute bowel/bladder loss.', etiologies:'Trauma, transverse myelitis (NMOSD/MOGAD), epidural abscess/metastasis/hematoma.' },
+      { id:'brown', label:'Brown-Séquard', tracts:['tr-gracilis-L','tr-cuneatus-L','tr-cst-L','tr-stt-L','tr-ahc-L'], desc:'Ipsilateral UMN paresis + ipsilateral proprioception/vibration loss; contralateral pain/temp loss 1–2 levels below.', etiologies:'Penetrating trauma, extramedullary meningioma/schwannoma, MS, idiopathic cord herniation.' },
+      { id:'anterior', label:'Anterior Cord (ASA)', tracts:['tr-cst-L','tr-cst-R','tr-stt-L','tr-stt-R','tr-ahc-L','tr-ahc-R','tr-awc'], desc:'Bilateral paresis + bilateral pain/temp loss with COMPLETE SPARING of vibration and proprioception.', etiologies:'Anterior spinal artery infarct (aortic surgery/dissection, fibrocartilaginous embolism).' },
+      { id:'posterior', label:'Posterolateral (SACD)', tracts:['tr-gracilis-L','tr-gracilis-R','tr-cuneatus-L','tr-cuneatus-R','tr-cst-L','tr-cst-R'], desc:'Severe bilateral sensory ataxia, +Romberg, vibration/proprioception loss ± spastic paraparesis (spared pain/temp).', etiologies:'Vitamin B12 deficiency, Copper deficiency, N₂O toxicity, Tabes dorsalis, HIV vacuolar myelopathy.' },
+      { id:'central', label:'Central Cord', tracts:['tr-awc','tr-ahc-L','tr-ahc-R'], desc:'Suspended cape-like pain/temp loss; arms weaker than legs (medial cervical CST); SACRAL SPARING (superficial lateral STT).', etiologies:'Syringomyelia, cervical hyperextension injury, intramedullary tumor, NMOSD.' },
+      { id:'ahc', label:'Anterior Horn (Pure LMN)', tracts:['tr-ahc-L','tr-ahc-R'], desc:'Pure LMN weakness, early atrophy, fasciculations, and areflexia with COMPLETE SPARING of all sensory tracts.', etiologies:'ALS, Poliomyelitis, West Nile virus, Enterovirus D68, SMA.' }
+    ];
+
+    const MRI_PATTERNS = [
+      { id:'mri-inverted-v', label:'1. Inverted-V / Rabbit Ears', etiology:'B12, Copper, N₂O, Methotrexate', desc:'Symmetric T2 hyperintensity strictly confined to the dorsal columns (fasciculus gracilis & cuneatus).', pearl:'Check MMA, Homocysteine, and Copper even if serum B12 is low-normal.' },
+      { id:'mri-owls-eyes', label:'2. Owl\'s Eyes / Snake Eyes', etiology:'ASA Infarct, EV-D68, West Nile, Spondylosis', desc:'Bilateral symmetric round T2 hyperintensities in the anterior horn cells of gray matter.', pearl:'Hyperacute + restricted diffusion (DWI+) = Anterior Spinal Artery Infarction.' },
+      { id:'mri-h-sign', label:'3. H-Sign (Central Gray)', etiology:'MOGAD (Conus preference), Ischemia', desc:'T2 hyperintensity confined cleanly to the H-shaped central gray matter butterfly.', pearl:'MOGAD classically causes acute conus myelitis with H-sign and early urinary retention.' },
+      { id:'mri-trident', label:'4. Trident Sign', etiology:'Neurosarcoidosis', desc:'Dorsal subpial enhancement + central canal enhancement on axial post-contrast T1 resembling a 3-pronged trident.', pearl:'Often accompanied by hilar lymphadenopathy on CT chest and CSF hypoglycorrhachia.' },
+      { id:'mri-pancake', label:'5. Pancake-Like Band', etiology:'Spondylotic Myelopathy (Myelitis Mimic!)', desc:'Transverse band-like enhancement just below the site of maximal cervical/thoracic stenosis.', pearl:'Frequently misdiagnosed as transverse myelitis! Persists for months even after decompression.' },
+      { id:'mri-ms-wedge', label:'6. Short Peripheral Wedge', etiology:'Multiple Sclerosis', desc:'Asymmetric, peripheral, wedge-shaped T2 lesion spanning <3 vertebral segments (typically dorsal/lateral columns).', pearl:'Unlike NMOSD (central LETM ≥3 segments), MS cord lesions are short (<3 segs) and peripheral.' },
+      { id:'mri-nmosd', label:'7. Central LETM + Bright Spotty', etiology:'NMOSD (AQP4-IgG)', desc:'Longitudinally extensive transverse myelitis (≥3 segments) centered in central cord with "bright spotty lesions" (brighter than CSF on T2).', pearl:'Check AQP4-IgG; associated with painful tonic spasms and area postrema syndrome.' },
+      { id:'mri-sdavf', label:'8. Central Edema + Flow Voids', etiology:'Spinal Dural AV Fistula (SDAVF)', desc:'Longitudinal central cord T2 edema extending to the conus + serpiginous perimedullary dorsal T2 flow voids.', pearl:'Confirm with spinal DSA; NEVER give empiric IV steroids (causes acute paraplegia).' }
+    ];
+
+    const TRACT_DATA = {
+      gracilis: { name:'Fasciculus Gracilis (Medial Dorsal Column)', somato:'Lower Extremity (Sacral & Lumbar fibers)', desc:'Ascends ipsilaterally to nucleus gracilis in medulla. Lesion causes ipsilateral LE proprioception/vibration loss & sensory ataxia.' },
+      cuneatus: { name:'Fasciculus Cuneatus (Lateral Dorsal Column)', somato:'Upper Extremity (Thoracic & Cervical fibers)', desc:'Ascends ipsilaterally above T6. Lesion causes ipsilateral UE proprioception/vibration loss.' },
+      cst: { name:'Lateral Corticospinal Tract', somato:'Medial = Cervical (UE) | Lateral = Lumbar/Sacral (LE)', desc:'Descends ipsilaterally after medullary decussation. Lesion causes ipsilateral UMN paresis, spasticity, hyperreflexia, Babinski.' },
+      stt: { name:'Lateral Spinothalamic Tract', somato:'Medial = Cervical | Superficial Lateral = Sacral', desc:'Crosses 1–2 segments above entry via AWC. Superficial sacral lamination explains SACRAL SPARING in intramedullary lesions.' },
+      ahc: { name:'Anterior Horn Cell (Alpha Motor Neuron)', somato:'Segmental LMN at lesion level', desc:'Lesion causes ipsilateral segmental LMN weakness, atrophy, fasciculations, and areflexia.' },
+      awc: { name:'Anterior White Commissure', somato:'Crossing Pain & Temp fibers (1–2 levels above)', desc:'Lesion (syringomyelia) causes bilateral suspended cape-like pain/temp loss with spared proprioception.' },
+      sct: { name:'Spinocerebellar Tracts', somato:'Ipsilateral unconscious proprioception', desc:'Ascends to cerebellum; involvement contributes to limb ataxia (e.g., Friedreich ataxia).' }
+    };
+
+    function setAtlasMode(mode) {
+      atlasMode = mode;
+      document.getElementById('atlas-mode-a').classList.toggle('active', mode === 'syndromes');
+      document.getElementById('atlas-mode-b').classList.toggle('active', mode === 'mri');
+      clearCordSVG();
+
+      const bar = document.getElementById('atlas-selector-bar');
+      if (mode === 'syndromes') {
+        bar.innerHTML = CORD_SYNDROMES.map(s => `<button class="btn btn-sm" id="cs-${s.id}" onclick="selectCordSyndrome('${s.id}')">${s.label}</button>`).join('');
+        selectCordSyndrome('brown');
+      } else {
+        bar.innerHTML = MRI_PATTERNS.map(m => `<button class="btn btn-sm" id="mp-${m.id}" onclick="selectMriPattern('${m.id}')">${m.label}</button>`).join('');
+        selectMriPattern('mri-inverted-v');
+      }
+    }
+
+    function clearCordSVG() {
+      document.querySelectorAll('.tract-el').forEach(el => el.classList.remove('tract-damaged', 'tract-inspected'));
+      document.querySelectorAll('.mri-overlay').forEach(el => el.classList.remove('active'));
+    }
+
+    function selectCordSyndrome(id) {
+      clearCordSVG();
+      const s = CORD_SYNDROMES.find(x => x.id === id);
+      if (!s) return;
+      s.tracts.forEach(t => { const el = document.getElementById(t); if (el) el.classList.add('tract-damaged'); });
+      document.querySelectorAll('#atlas-selector-bar .btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('cs-' + id).classList.add('active');
+      document.getElementById('atlas-badge').textContent = 'Syndrome Overlay';
+
+      document.getElementById('atlas-detail-panel').innerHTML = `
+        <div><span class="badge badge-red">Cord Syndrome</span><h3 style="margin-top:8px;font-size:1.15rem;font-weight:800;">${s.label}</h3></div>
+        <div class="callout callout-cns"><strong>Clinical Signature:</strong> ${s.desc}</div>
+        <div class="callout callout-amber"><strong>High-Yield Etiologies:</strong> ${s.etiologies}</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);">Tip: Click any individual tract on the axial SVG to inspect its exact somatotopy.</div>
+      `;
+    }
+
+    function selectMriPattern(id) {
+      clearCordSVG();
+      const m = MRI_PATTERNS.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('#atlas-selector-bar .btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('mp-' + id).classList.add('active');
+      document.getElementById('atlas-badge').textContent = 'Axial MRI Pattern';
+
+      document.getElementById('atlas-detail-panel').innerHTML = `
+        <div><span class="badge badge-purple">Axial MRI Sign</span><h3 style="margin-top:8px;font-size:1.15rem;font-weight:800;">${m.label}</h3></div>
+        <div class="callout callout-purple"><strong>Primary Etiology:</strong> ${m.etiology}</div>
+        <div class="callout callout-cns"><strong>Radiologic Appearance:</strong> ${m.desc}</div>
+        <div class="callout callout-amber"><strong>💡 Board Pearl:</strong> ${m.pearl}</div>
+      `;
+    }
+
+    function inspectTract(key) {
+      clearCordSVG();
+      document.querySelectorAll(`[data-tract="${key}"]`).forEach(el => el.classList.add('tract-inspected'));
+      const t = TRACT_DATA[key];
+      document.getElementById('atlas-badge').textContent = 'Tract Inspector';
+      document.getElementById('atlas-detail-panel').innerHTML = `
+        <div><span class="badge badge-cns">Anatomical Tract</span><h3 style="margin-top:8px;font-size:1.15rem;font-weight:800;">${t.name}</h3></div>
+        <div class="callout callout-purple"><strong>Somatotopy:</strong> ${t.somato}</div>
+        <div class="callout callout-cns"><strong>Pathway &amp; Lesion Deficit:</strong> ${t.desc}</div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. TAB 3: PNS MASTER MATRIX (FOOT DROP, THIGH WEAKNESS, ROOTS)
+    // =========================================================================
+    function setPnsTool(tool) {
+      document.getElementById('pns-tog-fd').classList.toggle('active', tool === 'fd');
+      document.getElementById('pns-tog-thigh').classList.toggle('active', tool === 'thigh');
+      document.getElementById('pns-tool-fd').style.display = tool === 'fd' ? 'flex' : 'none';
+      document.getElementById('pns-tool-thigh').style.display = tool === 'thigh' ? 'flex' : 'none';
+    }
+
+    function runFootDrop() {
+      const ev = document.getElementById('fd-ev').checked;
+      const inv = document.getElementById('fd-inv').checked;
+      const ham = document.getElementById('fd-ham').checked;
+      const gm = document.getElementById('fd-gm').checked;
+      const aj = document.getElementById('fd-aj').checked;
+      const umn = document.getElementById('fd-umn').checked;
+      const sens = document.getElementById('fd-sens').value;
+      const snap = document.getElementById('fd-snap').value;
+
+      let node = 'deep', msg = '';
+      if (umn || (sens === 'none' && !ev && !inv && !gm)) {
+        node = 'umn';
+        msg = '<strong>UMN (Parasagittal/Cord) or ALS Mimic:</strong> Pure motor foot drop with hyperreflexia/Babinski or fasciculations and NO sensory loss.';
+      } else if (gm) {
+        if (snap === 'reduced' || aj) {
+          node = 'plexus';
+          msg = '<strong>Lumbosacral Plexopathy:</strong> Gluteus medius weakness pushes lesion proximal to sciatic; reduced superficial peroneal SNAP (postganglionic) or ↓ ankle jerk favors LS Plexus.';
+        } else {
+          node = 'l5';
+          msg = '<strong>L5 Nerve Root (Radiculopathy):</strong> Gluteus medius + Tibialis posterior + TA/EHL weakness with NORMAL superficial peroneal SNAP confirms preganglionic L5 root.';
+        }
+      } else if (inv || ham || aj || sens === 'sole') {
+        node = 'sciatic';
+        msg = '<strong>Sciatic Nerve Neuropathy:</strong> Foot inversion (Tibialis Posterior), hamstrings, ↓ ankle reflex, or sole numbness proves involvement beyond common peroneal. Spared Glut Med keeps it at the sciatic nerve.';
+      } else if (ev || sens === 'dorsum' || snap === 'reduced') {
+        node = 'common';
+        msg = '<strong>Common Peroneal Neuropathy (Fibular Neck):</strong> Dorsiflexion + eversion weakness with lateral calf/dorsum sensory loss and SPARED inversion (Tibialis Posterior).';
+      } else {
+        node = 'deep';
+        msg = '<strong>Deep Peroneal Neuropathy:</strong> Isolated TA/EHL weakness with sensory loss restricted to the 1st dorsal web space; eversion & inversion spared.';
+      }
+
+      ['deep','common','sciatic','plexus','l5','umn'].forEach(k => {
+        document.getElementById('fdn-' + k).classList.toggle('active', k === node);
+      });
+      document.getElementById('fd-output').innerHTML = msg;
+    }
+
+    function runThigh() {
+      const quad = document.getElementById('th-quad').checked;
+      const add = document.getElementById('th-add').checked;
+      const ta = document.getElementById('th-ta').checked;
+      const sens = document.getElementById('th-sens').checked;
+      const kj = document.getElementById('th-kj').checked;
+      const snap = document.getElementById('th-snap').value;
+      const psp = document.getElementById('th-psp').value;
+
+      let node = 'femoral', msg = '';
+      if (!sens && !kj && !ta) {
+        node = 'myo';
+        msg = '<strong>Myopathy or NMJ (LEMS):</strong> Proximal thigh weakness with intact sensation and preserved/facilitating reflexes favors myopathy or NMJ.';
+      } else if (add && !quad) {
+        node = 'obturator';
+        msg = '<strong>Obturator Neuropathy:</strong> Isolated hip adductor weakness ± medial thigh sensory loss (spares quadriceps & knee jerk).';
+      } else if (ta || psp === 'abn' || (add && snap === 'normal')) {
+        node = 'l34';
+        msg = '<strong>L3–L4 Radiculopathy:</strong> Quadriceps + Hip Adductors ± Tibialis Anterior (L4) with NORMAL saphenous SNAP and abnormal lumbar paraspinal EMG.';
+      } else if (add || (quad && snap === 'reduced' && psp === 'normal')) {
+        node = 'plexus';
+        msg = '<strong>Upper Lumbar Plexopathy (L2–L4):</strong> Weakness spans Femoral (quads) + Obturator (adductors) with reduced Saphenous SNAP and NORMAL paraspinals.';
+      } else {
+        node = 'femoral';
+        msg = '<strong>Femoral Neuropathy:</strong> Weak quadriceps ± iliopsoas, absent knee jerk, medial shin (saphenous) sensory loss, and <strong>SPARED hip adductors</strong> (obturator). Check for retroperitoneal hematoma!';
+      }
+
+      ['femoral','obturator','plexus','l34','myo'].forEach(k => {
+        document.getElementById('thn-' + k).classList.toggle('active', k === node);
+      });
+      document.getElementById('th-output').innerHTML = msg;
+    }
+
+    const ROOTS = [
+      { id:'L1', muscles:'Iliopsoas (minor), Cremaster', nerves:'Ilioinguinal, Genitofemoral', derm:'Inguinal ligament / groin', reflex:'Cremasteric (L1–L2)', snap:'None' },
+      { id:'L2', muscles:'Iliopsoas, Hip Adductors', nerves:'Femoral, Obturator', derm:'Upper anterior thigh', reflex:'Cremasteric', snap:'LFCN (rarely tested)' },
+      { id:'L3', muscles:'Quadriceps, Iliopsoas, Hip Adductors', nerves:'Femoral, Obturator', derm:'Distal anterior thigh / medial knee', reflex:'Knee jerk (L3–L4)', snap:'Saphenous (Normal in root)' },
+      { id:'L4', muscles:'Quadriceps, Tibialis Anterior, Hip Adductors', nerves:'Femoral, Peroneal, Obturator', derm:'Medial shin & medial foot', reflex:'Knee jerk (Patellar)', snap:'Saphenous (Normal in root)' },
+      { id:'L5', muscles:'EHL, Tibialis Anterior, Peronei, Tibialis Posterior, Gluteus Medius', nerves:'Peroneal, Tibial, Superior Gluteal', derm:'Lateral calf, dorsum of foot, great toe (spares sole)', reflex:'None (medial hamstring var.)', snap:'Superficial Peroneal (Normal in root)' },
+      { id:'S1', muscles:'Gastroc-Soleus (plantarflexion), Hamstrings, Gluteus Maximus', nerves:'Tibial, Sciatic, Inferior Gluteal', derm:'Posterior calf, lateral foot, sole', reflex:'Ankle jerk (Achilles) / H-reflex', snap:'Sural (Normal in root)' },
+      { id:'S2-S4', muscles:'External anal/urethral sphincters, foot intrinsics (S1–S2)', nerves:'Pudendal, Tibial', derm:'Saddle / perineum', reflex:'Anal wink / Bulbocavernosus', snap:'None' }
+    ];
+
+    function initRoots() {
+      document.getElementById('root-pills').innerHTML = ROOTS.map(r => `
+        <button class="btn btn-sm mono" id="rp-${r.id}" onclick="selectRoot('${r.id}')">${r.id}</button>
+      `).join('');
+      selectRoot('L5');
+    }
+
+    function selectRoot(id) {
+      const r = ROOTS.find(x => x.id === id);
+      document.querySelectorAll('#root-pills .btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('rp-' + id).classList.add('active');
+      document.getElementById('root-detail').innerHTML = `
+        <div><strong>Marker Muscles:</strong> ${r.muscles}</div>
+        <div><strong>Peripheral Nerves:</strong> ${r.nerves}</div>
+        <div><strong>Dermatome:</strong> ${r.derm}</div>
+        <div><strong>Reflex:</strong> <span class="mono">${r.reflex}</span></div>
+        <div><strong>SNAP Law:</strong> <span class="mono">${r.snap}</span></div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. TAB 4: ELECTRODIAGNOSTIC (NCS/EMG) DECODER
+    // =========================================================================
+    const SNAP_SITES = [
+      { id:'cortex', label:'Cortex', sub:'Preganglionic', snap:'NORMAL', cmap:'NORMAL', psp:'NORMAL', emg:'Reduced activation (normal MUAPs)', late:'Normal' },
+      { id:'cord', label:'Spinal Cord', sub:'Preganglionic', snap:'NORMAL', cmap:'NORMAL (↓ if AHC)', psp:'NORMAL', emg:'Normal (or segmental AHC)', late:'Normal / ↑ H-reflex' },
+      { id:'ahc', label:'Anterior Horn', sub:'Motor Neuron', snap:'NORMAL', cmap:'REDUCED', psp:'ABNORMAL (denerv.)', emg:'Widespread fibs/PSWs + giant MUAPs', late:'Reduced/absent F-waves' },
+      { id:'root', label:'Nerve Root', sub:'Preganglionic', snap:'NORMAL (Key Law!)', cmap:'Normal or ↓', psp:'ABNORMAL (denerv.)', emg:'Myotomal denervation', late:'Absent H-reflex (S1)' },
+      { id:'drg', label:'DRG', sub:'Sensory Soma', snap:'DIFFUSELY ABSENT', cmap:'NORMAL', psp:'NORMAL', emg:'NORMAL', late:'Absent H-reflex' },
+      { id:'plexus', label:'Plexus', sub:'Postganglionic', snap:'REDUCED / ABSENT', cmap:'REDUCED', psp:'NORMAL (Key Law!)', emg:'Multi-nerve / multi-root denerv.', late:'Prolonged / absent' },
+      { id:'nerve', label:'Periph. Nerve', sub:'Postganglionic', snap:'REDUCED / ABSENT', cmap:'REDUCED / Block', psp:'NORMAL', emg:'Single-nerve denervation', late:'Prolonged F-waves (AIDP)' },
+      { id:'nmj', label:'NMJ', sub:'Synapse', snap:'NORMAL', cmap:'Normal (MG) / ↓ (LEMS)', psp:'NORMAL', emg:'Normal (jitter on SFEMG)', late:'RNS Decrement/Increment' },
+      { id:'muscle', label:'Muscle', sub:'Myopathy', snap:'NORMAL', cmap:'Normal or ↓', psp:'NORMAL / Myopathic', emg:'Small, short polyphasic + early recruit.', late:'Normal' }
+    ];
+
+    function initSnapViz() {
+      document.getElementById('snap-nodes').innerHTML = SNAP_SITES.map(s => `
+        <div class="pathway-node" id="sn-${s.id}" onclick="selectSnapSite('${s.id}')">
+          <div class="node-title">${s.label}</div>
+          <div class="node-sub">${s.sub}</div>
+        </div>
+      `).join('');
+      selectSnapSite('root');
+    }
+
+    function selectSnapSite(id) {
+      const s = SNAP_SITES.find(x => x.id === id);
+      document.querySelectorAll('#snap-nodes .pathway-node').forEach(n => n.classList.remove('active'));
+      document.getElementById('sn-' + id).classList.add('active');
+      document.getElementById('snap-detail').innerHTML = `
+        <div class="callout callout-pns"><strong>SNAP (Sensory):</strong><div class="mono" style="margin-top:4px;font-weight:700;">${s.snap}</div></div>
+        <div class="callout callout-cns"><strong>CMAP &amp; Late Resp:</strong><div class="mono" style="margin-top:4px;">CMAP: ${s.cmap}<br>F/H: ${s.late}</div></div>
+        <div class="callout callout-amber"><strong>Needle EMG:</strong><div class="mono" style="margin-top:4px;">Paraspinals: ${s.psp}<br>Limb: ${s.emg}</div></div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. TAB 5: CLINICAL TRAPS & WORKUP BUILDER
+    // =========================================================================
+    const PITFALLS = [
+      { title:'1. The "Brisk Knee + Absent Ankle" 5-Item Differential', body:'Combined UMN (brisk knee jerk ± Babinski) and LMN (absent ankle jerk) in the lower extremities has a classic 5-item residency differential: <strong>1) Subacute Combined Degeneration (B12/Cu/N₂O)</strong>, <strong>2) Tabes Dorsalis (neurosyphilis)</strong>, <strong>3) Friedreich Ataxia</strong>, <strong>4) Dual pathology (Diabetes + Cervical/Thoracic Spondylosis)</strong>, and <strong>5) Conus Medullaris lesion</strong>.' },
+      { title:'2. SDAVF Steroid Catastrophe Trap', body:'Spinal Dural AV Fistula (Foix-Alajouanine) is frequently misdiagnosed as transverse myelitis. Administering <strong>IV Methylprednisolone</strong> acutely increases spinal venous hypertension and causes catastrophic neurological deterioration (acute paraplegia). Always look for older male + stepwise progression + worse with walking + conus T2 edema + dorsal flow voids.' },
+      { title:'3. False Localizing Sensory Levels & Cerebral Paraparesis', body:'Always image <strong>ABOVE</strong> a clinical truncal sensory level—cervical or upper thoracic cord compression frequently produces a false localizing sensory level lower on the trunk (due to spinothalamic lamination). If a patient has spastic paraparesis with NO sensory level and a normal spine MRI, immediately obtain an <strong>MRI Brain</strong> for a parasagittal falx meningioma or bilateral ACA lesion.' },
+      { title:'4. Diabetic Amyotrophy (Bruns-Garland) vs. Compressive Radiculopathy', body:'Diabetic lumbosacral radiculoplexus neuropathy is an ischemic microvasculitis—not compression. Clues: severe asymmetric burning anterior thigh pain, rapid proximal atrophy, <strong>&gt;10–15 lb unintentional weight loss</strong>, often in <em>well-controlled</em> T2DM, and weakness crossing femoral + obturator nerves.' },
+      { title:'5. Small Fiber vs. Large Fiber vs. DRG vs. Mononeuritis Multiplex', body:'• <strong>Small Fiber:</strong> Burning feet, ↓ pinprick/temp, <em>preserved DTRs &amp; normal NCS</em> (diagnose via skin biopsy).<br>• <strong>Large Fiber:</strong> Symmetric stocking vibration/proprioception loss, ↓ ankle jerks.<br>• <strong>DRG Ganglionopathy:</strong> Asymmetric, patchy, non-length-dependent (± face), diffusely absent SNAPs.<br>• <strong>Mononeuritis Multiplex:</strong> Stepwise painful asymmetric individual nerve palsies (vasculitis: ANCA, PAN, cryoglobulinemia).' },
+      { title:'6. Functional Weakness Rule-In Signs', body:'Functional weakness is a <strong>rule-in diagnosis</strong>: <strong>Hoover\'s sign</strong> (weak hip extension normalizes when flexing contralateral hip against resistance), <strong>Hip Abductor sign</strong> (weak abduction normalizes with contralateral abduction), and give-way/collapsing weakness with normal reflexes and normal tone.' }
+    ];
+
+    const WORKUPS = {
+      acute_myel: {
+        label:'Acute Myelopathy',
+        t1:['Urgent MRI C/T/L Spine w/ & w/o contrast (above level)','Post-void residual (PVR) bladder scan','CBC, CMP, Coags (PT/INR/PTT), ESR, CRP','Blood cultures (if fever/abscess risk)'],
+        t2:['Serum AQP4-IgG & MOG-IgG','CTA Aorta (if hyperacute ASA infarct)','Spinal DSA (if SDAVF suspected — AVOID steroids!)'],
+        csf:['Cell count & differential, Protein, Glucose','Oligoclonal bands (OCBs) & IgG index','HSV/VZV/Enterovirus/CMV PCR, VDRL, Cytology']
+      },
+      chron_myel: {
+        label:'Chronic / Subacute Myelopathy',
+        t1:['MRI C/T/L Spine w/ & w/o contrast','Vitamin B12 + Methylmalonic Acid + Homocysteine','Serum Copper, Ceruloplasmin, Zinc','HIV, Syphilis (RPR/VDRL), TSH'],
+        t2:['HTLV-1/2 antibodies','ACE / CT Chest (Neurosarcoidosis)','MRI Brain (if no sensory level / parasagittal mimic)','HSP genetic panel (if familial)'],
+        csf:['Cell count, Protein, Glucose, OCBs, IgG index','Cytology / Flow cytometry if neoplastic concern']
+      },
+      dspn: {
+        label:'Length-Dependent Polyneuropathy',
+        t1:['Fasting Glucose & HbA1c (or 2-hr OGTT)','Vitamin B12 + Methylmalonic Acid','SPEP with Immunofixation (IFE) + Free Light Chains','TSH, CBC, CMP'],
+        t2:['NCS/EMG (Axonal vs. Demyelinating)','IgM anti-MAG / GM1 antibodies (if demyelinating)','HIV, Hepatitis B/C, ANA, Cryoglobulins','Skin biopsy (if pure small-fiber neuropathy)'],
+        csf:['Generally not needed unless CIDP suspected (albuminocytologic dissociation)']
+      },
+      asym_drg: {
+        label:'Asymmetric / Multiplex / DRG',
+        t1:['NCS/EMG (SNAPs + Paraspinal EMG + Tie-breaker muscles)','ESR, CRP, ANA, ANCA (MPO/PR3), Rheumatoid Factor','SSA / SSB (Sjögren), Vitamin B6 level','HIV, Hepatitis B/C, Cryoglobulins'],
+        t2:['Paraneoplastic panel (Anti-Hu / ANNA-1, CV2/CRMP5)','CT Chest / Abdomen / Pelvis or PET-CT (SCLC screen)','MRI Lumbosacral Plexus w/ contrast'],
+        csf:['Cell count, Protein, Cytology (rule out leptomeningeal infiltration)']
+      },
+      pure_motor: {
+        label:'Pure Motor LMN / Proximal',
+        t1:['Serum CK & Aldolase','NCS/EMG + Repetitive Nerve Stimulation (3 Hz & Post-Exercise)','TSH, Electrolytes (K+, Ca2+, Mg2+)','MRI Spine (rule out compressive myeloradiculopathy)'],
+        t2:['P/Q-type VGCC & SOX1 antibodies (LEMS)','AChR & MuSK antibodies (Myasthenia Gravis)','Anti-GM1 antibodies (MMN)','Myositis panel (HMGCR, SRP, Jo-1) & MRI Thighs'],
+        csf:['Usually normal (check if GBS/CIDP mimic suspected)']
+      }
+    };
+
+    let activeWorkup = 'acute_myel';
+
+    function initTab5() {
+      document.getElementById('pitfall-list').innerHTML = PITFALLS.map((p, i) => `
+        <div class="accordion-item ${i === 0 ? 'open' : ''}" id="acc-${i}">
+          <button class="accordion-header" onclick="document.getElementById('acc-${i}').classList.toggle('open')">
+            <span>${p.title}</span><span class="acc-arrow">▼</span>
+          </button>
+          <div class="accordion-body">${p.body}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('workup-pills').innerHTML = Object.keys(WORKUPS).map(k => `
+        <button class="btn btn-sm" id="wp-${k}" onclick="selectWorkup('${k}')">${WORKUPS[k].label}</button>
+      `).join('');
+      selectWorkup('acute_myel');
+    }
+
+    function selectWorkup(key) {
+      activeWorkup = key;
+      document.querySelectorAll('#workup-pills .btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('wp-' + key).classList.add('active');
+      const w = WORKUPS[key];
+      const renderList = (title, badge, items) => `
+        <div style="background:var(--bg-surface-2); padding:14px; border-radius:12px; border:1px solid var(--border-subtle);">
+          <div class="badge ${badge}" style="margin-bottom:8px;">${title}</div>
+          <div class="stack" style="gap:6px;">
+            ${items.map(it => `<label class="check-item" style="background:var(--bg-surface);"><input type="checkbox" class="wk-chk" checked value="${it}"><span>${it}</span></label>`).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('workup-grid').innerHTML =
+        renderList('Tier-1 & Imaging', 'badge-cns', w.t1) +
+        renderList('Tier-2 & Specialized', 'badge-pns', w.t2) +
+        renderList('CSF Analysis', 'badge-purple', w.csf);
+    }
+
+    function copyWorkup() {
+      const checked = Array.from(document.querySelectorAll('.wk-chk:checked')).map(c => '• ' + c.value);
+      const text = `NeuroLocalizer Pro — ${WORKUPS[activeWorkup].label} Workup:\n` + checked.join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Workup checklist copied to clipboard!');
+    }
+
+    // =========================================================================
+    // 7. TAB 6: RESIDENCY BOARD DRILL (12 VIGNETTES)
+    // =========================================================================
+    const BOARD_CASES = [
+      { topic:'Brain/Mimic', stem:'1. A 67-year-old woman presents with 9 months of progressive bilateral leg stiffness, urinary incontinence, and apathy/abulia. Exam shows symmetric 4/5 pyramidal leg weakness, bilateral hyperreflexia, and Babinski signs, with NO truncal sensory level. MRI of the entire spine is normal.', opts:['Spinal dural AV fistula','Parasagittal falx meningioma','Amyotrophic lateral sclerosis','Subacute combined degeneration'], ans:1, rat:'Bilateral leg-predominant UMN spastic paraparesis + urinary incontinence + abulia + normal spine MRI localizes to the parasagittal frontal cortex (medial motor homunculus).', ncs:'MRI Brain w/ contrast: enhancing parasagittal falx meningioma. NCS/EMG normal.', pearl:'Always image the BRAIN when spastic paraparesis has no sensory level and a normal spine MRI.' },
+      { topic:'Cord/Vascular', stem:'2. A 64-year-old man has 8 months of stepwise worsening leg weakness that worsens after walking 2 blocks. Twenty-four hours after receiving IV methylprednisolone for presumed transverse myelitis, he becomes acutely paraplegic. Thoracic MRI shows conus T2 edema and dorsal flow voids.', opts:['NMOSD longitudinally extensive myelitis','Spinal dural arteriovenous fistula (SDAVF)','Epidural spinal metastasis','MOGAD conus myelitis'], ans:1, rat:'Older male + stepwise exertional myelopathy + acute deterioration after IV steroids + conus T2 edema & dorsal flow voids is pathognomonic for SDAVF.', ncs:'Confirm with spinal Digital Subtraction Angiography (DSA).', pearl:'IV steroids acutely worsen SDAVF by increasing spinal venous congestion—never give empiric steroids when flow voids are present!' },
+      { topic:'Cord/Metabolic', stem:'3. A 26-year-old presents with 3 weeks of severe gait instability and falls in the dark after recreational "whippets" use. Exam shows 3+ knee jerks, absent ankle jerks, bilateral Babinski signs, and absent toe vibration/proprioception. Pinprick is intact.', opts:['Guillain-Barré syndrome','Nitrous oxide-induced SACD (functional B12 inactivation)','Tabes dorsalis','Anterior spinal artery infarct'], ans:1, rat:'Brisk knees + absent ankles + Babinski + severe dorsal column loss = Subacute Combined Degeneration from N₂O inactivating vitamin B12.', ncs:'MRI C/T Spine: Inverted-V / Rabbit Ears dorsal column T2 hyperintensity. Labs: ↑↑ MMA & Homocysteine (serum B12 may be normal!).', pearl:'Always check MMA and Homocysteine in suspected N₂O toxicity—serum B12 is frequently normal.' },
+      { topic:'PNS/Foot Drop', stem:'4. A 58-year-old man develops right foot drop after total hip arthroplasty. Exam shows weak TA, EHL, and foot eversion, with slightly weak foot inversion. Needle EMG shows fibrillations in TA, peroneus longus, AND the short head of the biceps femoris. Sural SNAP is reduced.', opts:['Right common peroneal neuropathy at fibular neck','Right L5 radiculopathy','Right sciatic neuropathy (peroneal division predominant)','Right deep peroneal neuropathy'], ans:2, rat:'The short head of the biceps femoris is the ONLY peroneal-innervated muscle above the knee. Its involvement + reduced sural SNAP proves a proximal sciatic neuropathy.', ncs:'Abnormal Short Head of Biceps Femoris + reduced Sural/Superficial Peroneal SNAPs.', pearl:'Always test Short Head of Biceps Femoris on EMG to catch a sciatic neuropathy masquerading as common peroneal palsy.' },
+      { topic:'PNS/Thigh', stem:'5. A 72-year-old man on apixaban develops sudden severe right groin/flank pain and right knee buckling. Exam shows 2/5 right quadriceps, 3/5 iliopsoas, 5/5 hip adductors, absent right knee jerk, and numbness over the medial shin.', opts:['Right L4 radiculopathy','Right upper lumbar plexopathy','Right femoral neuropathy (retroperitoneal hematoma)','Right obturator neuropathy'], ans:2, rat:'Weak quadriceps + iliopsoas + absent knee jerk + medial shin (saphenous) sensory loss with SPARED hip adductors (obturator) localizes to the Femoral Nerve.', ncs:'Urgent CT Abdomen/Pelvis (retroperitoneal hematoma). Reduced saphenous SNAP.', pearl:'Hip Adductors (obturator nerve) are the bedside tie-breaker separating Femoral Neuropathy (spared) from L2–L4 Root/Plexus (weak).' },
+      { topic:'PNS/Root', stem:'6. A 49-year-old man develops acute left knee buckling, weak left quadriceps and tibialis anterior, absent left knee jerk, and medial shin numbness. MRI shows a far-lateral (foraminal) disc herniation at L4–L5.', opts:['Exiting L4 nerve root','Traversing L5 nerve root','Left femoral nerve','Left S1 nerve root'], ans:0, rat:'While a standard posterolateral L4–L5 disc hits the traversing L5 root, a far-lateral / foraminal L4–L5 disc compresses the EXITING L4 nerve root.', ncs:'NORMAL Saphenous SNAP (preganglionic); EMG denervation in Quads, TA, Adductors, + L4 paraspinals.', pearl:'Posterolateral L4–L5 disc = L5 root; Far-lateral/foraminal L4–L5 disc = L4 root!' },
+      { topic:'PNS/Plexus', stem:'7. A 63-year-old man with well-controlled T2DM presents with 5 weeks of excruciating left anterior thigh pain, 18-lb unintentional weight loss, and difficulty climbing stairs. Exam shows weak left quads, iliopsoas, and hip adductors, absent knee jerk, normal lumbar paraspinals, and absent saphenous SNAP.', opts:['Left L3–L4 disc herniation','Diabetic lumbosacral radiculoplexus neuropathy (Diabetic Amyotrophy)','Left femoral neuropathy','Inclusion body myositis'], ans:1, rat:'Severe asymmetric thigh pain + dramatic weight loss + weakness across femoral & obturator nerves + absent saphenous SNAP = Diabetic Amyotrophy (Bruns-Garland).', ncs:'Reduced saphenous/sural SNAPs; axonal denervation across ≥2 nerves. MRI plexus rules out mass.', pearl:'Diabetic amyotrophy is an ischemic microvasculitis that often occurs in well-controlled T2DM with prominent weight loss.' },
+      { topic:'PNS/DRG', stem:'8. A 60-year-old smoker has 2 months of severe sensory ataxia, pseudoathetosis, globally absent DTRs, 5/5 strength, and patchy asymmetric sensory loss affecting the right foot, left hand, and right cheek. NCS shows diffusely absent SNAPs with normal motor CMAPs.', opts:['Dorsal column myelopathy','Large-fiber diabetic polyneuropathy','Sensory ganglionopathy (DRG — Anti-Hu / Sjögren)','CIDP'], ans:2, rat:'Asymmetric, non-length-dependent sensory loss (including face/hand) + severe ataxia + diffusely absent SNAPs with normal motor NCS localizes to the Dorsal Root Ganglion.', ncs:'Diffusely absent SNAPs; CT Chest/PET to screen for SCLC (Anti-Hu).', pearl:'Dorsal column myelopathy has NORMAL SNAPs; DRG ganglionopathy has DIFFUSELY ABSENT non-length-dependent SNAPs.' },
+      { topic:'Cord/Vascular', stem:'9. Immediately after thoracoabdominal aortic aneurysm repair, a 71-year-old man has 0/5 bilateral leg weakness and complete loss of pinprick/temperature below T10. Vibration and joint position sense in both toes are completely intact.', opts:['Complete transverse myelopathy','Anterior spinal artery (ASA) infarction','Cauda equina syndrome','Posterolateral cord syndrome'], ans:1, rat:'Hyperacute bilateral paresis + pain/temp loss with SPARED proprioception/vibration = Anterior Cord Syndrome (ASA infarct).', ncs:'MRI T/L Spine DWI: "Owl\'s Eyes" anterior horn hyperintensity. Normal SNAPs.', pearl:'The posterior spinal arteries spare the dorsal columns in Anterior Spinal Artery infarction.' },
+      { topic:'Cord/Tumor', stem:'10. A 54-year-old woman has progressive right leg UMN weakness, right ankle vibration loss, and left leg pinprick loss up to the umbilicus. On attempting a sit-up, her umbilicus pulls markedly upward (positive Beevor\'s sign).', opts:['Left T10 intramedullary astrocytoma','Right T10 extramedullary meningioma (Brown-Séquard)','Right L1 conus lesion','Bilateral parasagittal meningioma'], ans:1, rat:'Right UMN weakness + right vibration loss + left pinprick loss = Right Brown-Séquard. Positive Beevor\'s sign localizes precisely to the T10 cord level (upper rectus spared, lower rectus weak).', ncs:'MRI Thoracic Spine (T7–T8 vertebral level = T10 cord segment!).', pearl:'Beevor\'s sign (umbilicus pulls upward on sit-up) localizes to T10 (also seen in FSHD).' },
+      { topic:'Cord/Inflamm', stem:'11. A 29-year-old woman develops acute symmetric saddle anesthesia, early urinary retention, absent ankle jerks, and 3+ knee jerks over 48 hours. Axial T2 MRI at T12–L1 shows crisp hyperintensity restricted to the central gray matter ("H-sign").', opts:['Cauda equina syndrome','MOGAD acute conus medullaris myelitis','Neurosarcoidosis','Multiple sclerosis'], ans:1, rat:'Early urinary retention + symmetric saddle loss + mixed reflexes (brisk knee, absent ankle) = Conus Medullaris. Axial T2 "H-sign" in the conus is classic for MOGAD.', ncs:'MRI Conus: H-sign. Serum MOG-IgG positive.', pearl:'MOGAD has a strong predilection for the conus medullaris and central gray matter (H-sign).' },
+      { topic:'PNS/NMJ', stem:'12. A 66-year-old smoker presents with 6 weeks of difficulty rising from chairs, dry mouth, and absent knee/ankle jerks. After 10 seconds of maximal quadriceps contraction, his knee reflex becomes 2+ and his quadriceps strength transiently improves.', opts:['Myasthenia gravis','Lambert-Eaton Myasthenic Syndrome (LEMS)','Diabetic amyotrophy','Guillain-Barré syndrome'], ans:1, rat:'Proximal leg weakness + autonomic symptoms (dry mouth) + hyporeflexia with post-exercise facilitation = LEMS (paraneoplastic SCLC).', ncs:'Low baseline CMAP with >100% INCREMENT after 10s exercise. Positive P/Q-type VGCC antibodies.', pearl:'Post-exercise facilitation of reflexes and CMAP (>100% increment) is the hallmark of presynaptic LEMS.' }
+    ];
+
+    let qList = [...BOARD_CASES];
+    let qIdx = 0, qScore = 0, qStreak = 0, qAnswered = false, activeTopic = 'All';
+
+    function initQuiz() {
+      const topics = ['All', ...new Set(BOARD_CASES.map(c => c.topic))];
+      document.getElementById('quiz-filters').innerHTML = topics.map(t => `
+        <button class="btn btn-sm ${t === 'All' ? 'active' : ''}" onclick="filterQuiz('${t}', this)">${t}</button>
+      `).join('');
+      loadQ();
+    }
+
+    function filterQuiz(topic, btn) {
+      activeTopic = topic;
+      document.querySelectorAll('#quiz-filters .btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      qList = topic === 'All' ? [...BOARD_CASES] : BOARD_CASES.filter(c => c.topic === topic);
+      qIdx = 0; qScore = 0; qStreak = 0;
+      loadQ();
+    }
+
+    function restartQuiz() {
+      qIdx = 0; qScore = 0; qStreak = 0;
+      loadQ();
+    }
+
+    function loadQ() {
+      qAnswered = false;
+      document.getElementById('quiz-box').style.display = 'flex';
+      document.getElementById('quiz-done').style.display = 'none';
+      document.getElementById('q-feedback').style.display = 'none';
+      document.getElementById('q-next').style.display = 'none';
+
+      const c = qList[qIdx];
+      document.getElementById('q-num').textContent = `Case ${qIdx + 1} of ${qList.length}`;
+      document.getElementById('q-topic').textContent = c.topic;
+      document.getElementById('q-stem').textContent = c.stem;
+      document.getElementById('q-score').textContent = `Score: ${qScore} / ${qList.length}`;
+      document.getElementById('q-streak').textContent = `Streak: ${qStreak} 🔥`;
+
+      document.getElementById('q-opts').innerHTML = c.opts.map((o, i) => `
+        <button class="quiz-opt" id="qo-${i}" onclick="answerQ(${i})">
+          <span class="quiz-letter">${String.fromCharCode(65 + i)}</span><span>${o}</span>
+        </button>
+      `).join('');
+    }
+
+    function answerQ(i) {
+      if (qAnswered) return;
+      qAnswered = true;
+      const c = qList[qIdx];
+      const ok = i === c.ans;
+      if (ok) { qScore++; qStreak++; } else { qStreak = 0; }
+
+      document.getElementById('q-score').textContent = `Score: ${qScore} / ${qList.length}`;
+      document.getElementById('q-streak').textContent = `Streak: ${qStreak} 🔥`;
+
+      c.opts.forEach((_, idx) => {
+        const b = document.getElementById('qo-' + idx);
+        b.disabled = true;
+        if (idx === c.ans) b.classList.add('correct');
+        else if (idx === i && !ok) b.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('q-feedback');
+      fb.style.display = 'flex';
+      fb.innerHTML = `
+        <div class="callout ${ok ? 'callout-pns' : 'callout-red'}">
+          <strong>${ok ? '✓ Correct Localization!' : '✗ Incorrect — Review Localization'}</strong>
+          <p style="margin-top:4px;">${c.rat}</p>
+        </div>
+        <div class="callout callout-purple"><strong>MRI / NCS Expected:</strong> ${c.ncs}</div>
+        <div class="callout callout-amber"><strong>💡 Board Pearl:</strong> ${c.pearl}</div>
+      `;
+
+      const nxt = document.getElementById('q-next');
+      nxt.style.display = 'inline-block';
+      nxt.textContent = qIdx === qList.length - 1 ? 'View Final Score →' : 'Next Case →';
+    }
+
+    function nextQ() {
+      if (qIdx < qList.length - 1) { qIdx++; loadQ(); }
+      else {
+        document.getElementById('quiz-box').style.display = 'none';
+        document.getElementById('quiz-done').style.display = 'block';
+        const pct = Math.round((qScore / qList.length) * 100);
+        document.getElementById('q-final').textContent = `You scored ${qScore} / ${qList.length} (${pct}%) on the ${activeTopic} Residency Localization Drill.`;
+      }
+    }
+
+    // =========================================================================
+    // 8. INITIALIZE ALL 6 MODULES ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPresets();
+      applyPreset('brown');
+      setAtlasMode('syndromes');
+      runFootDrop();
+      runThigh();
+      initRoots();
+      initSnapViz();
+      initTab5();
+      initQuiz();
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
