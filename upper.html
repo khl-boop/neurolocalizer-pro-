@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="description" content="Offline upper and lower extremity neurologic localization guide" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="NeuroLocalizer" />
+  <title>NeuroLocalizer Pro: Upper Extremity Localization (Residency Edition)</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% OFFLINE / ZERO CDN)
+       ========================================================================= */
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f1f5f9;
+      --bg-surface-3: #e2e8f0;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --cns: #4f46e5;
+      --cns-bg: #eef2ff;
+      --cns-border: #c7d2fe;
+      --cns-text: #3730a3;
+
+      --pns: #059669;
+      --pns-bg: #ecfdf5;
+      --pns-border: #a7f3d0;
+      --pns-text: #065f46;
+
+      --red: #e11d48;
+      --red-bg: #fff1f2;
+      --red-border: #fecdd3;
+      --red-text: #9f1239;
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #92400e;
+
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --purple-border: #ddd6fe;
+      --purple-text: #5b21b6;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #090e1a;
+      --bg-surface: #111827;
+      --bg-surface-2: #1e293b;
+      --bg-surface-3: #334155;
+      --border: #334155;
+      --border-subtle: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --cns: #818cf8;
+      --cns-bg: rgba(79, 70, 229, 0.16);
+      --cns-border: rgba(129, 140, 248, 0.35);
+      --cns-text: #c7d2fe;
+
+      --pns: #34d399;
+      --pns-bg: rgba(16, 185, 129, 0.14);
+      --pns-border: rgba(52, 211, 153, 0.35);
+      --pns-text: #a7f3d0;
+
+      --red: #fb7185;
+      --red-bg: rgba(225, 29, 72, 0.16);
+      --red-border: rgba(251, 113, 133, 0.4);
+      --red-text: #fecdd3;
+
+      --amber: #fbbf24;
+      --amber-bg: rgba(217, 119, 6, 0.16);
+      --amber-border: rgba(251, 191, 36, 0.35);
+      --amber-text: #fde68a;
+
+      --purple: #a78bfa;
+      --purple-bg: rgba(124, 58, 237, 0.18);
+      --purple-border: rgba(167, 139, 250, 0.38);
+      --purple-text: #ddd6fe;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    /* =========================================================================
+       2. LAYOUT & HEADER
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, #4f46e5, #059669);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 16px; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.35);
+    }
+    .brand h1 { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand p { font-size: 0.76rem; color: var(--text-muted); font-weight: 500; }
+    .brand p span { color: var(--cns); font-weight: 600; }
+
+    .theme-btn {
+      background: var(--bg-surface-2); border: 1px solid var(--border);
+      color: var(--text-primary); padding: 7px 12px; border-radius: 10px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; transition: all 0.15s;
+    }
+    .theme-btn:hover { border-color: var(--cns); }
+
+    .nav-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .nav-tab {
+      background: var(--bg-surface-2); border: 1px solid var(--border-subtle);
+      color: var(--text-secondary); padding: 8px 13px; border-radius: 10px;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .nav-tab:hover { border-color: var(--cns); color: var(--text-primary); }
+    .nav-tab.active {
+      background: #4f46e5; border-color: #4f46e5; color: #fff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    }
+
+    .main-container { max-width: 1400px; margin: 0 auto; padding: 20px 18px 52px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* =========================================================================
+       3. CARDS, GRIDS, BADGES & CONTROLS
+       ========================================================================= */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 0.88rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--text-primary);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-12 { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    @media (min-width: 960px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-12 { grid-template-columns: 5fr 7fr; }
+      .grid-12-even { grid-template-columns: 6fr 6fr; }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+    .badge-cns { background: var(--cns-bg); color: var(--cns-text); border-color: var(--cns-border); }
+    .badge-pns { background: var(--pns-bg); color: var(--pns-text); border-color: var(--pns-border); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple-text); border-color: var(--purple-border); }
+    .badge-neutral { background: var(--bg-surface-2); color: var(--text-secondary); border-color: var(--border); }
+    .mono { font-family: var(--font-mono); }
+
+    .btn {
+      background: var(--bg-surface-2); border: 1px solid var(--border);
+      color: var(--text-primary); padding: 7px 12px; border-radius: 9px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--cns); background: var(--cns-bg); color: var(--cns-text); }
+    .btn.active, .btn-primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .btn-primary:hover { background: #4338ca; color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.74rem; }
+
+    .field-label {
+      display: block; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); margin-bottom: 5px;
+    }
+    select.input-select {
+      width: 100%; background: var(--bg-surface-2); color: var(--text-primary);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+      font-size: 0.83rem; font-weight: 500; outline: none;
+    }
+    select.input-select:focus { border-color: var(--cns); }
+
+    .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 7px; }
+    .check-item {
+      display: flex; align-items: flex-start; gap: 7px; padding: 7px 9px;
+      border-radius: 9px; background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle); font-size: 0.77rem;
+      cursor: pointer; color: var(--text-secondary); transition: border-color 0.15s;
+    }
+    .check-item:hover { border-color: var(--cns); }
+    .check-item input { margin-top: 2px; accent-color: #4f46e5; cursor: pointer; }
+
+    .seg-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .seg-btn {
+      flex: 1; min-width: 85px; text-align: center; padding: 7px 8px;
+      border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg-surface-2); color: var(--text-secondary);
+      font-size: 0.74rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .seg-btn.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+
+    .callout { padding: 13px 15px; border-radius: 12px; border: 1px solid transparent; font-size: 0.82rem; }
+    .callout-red { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+    .callout-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .callout-cns { background: var(--cns-bg); border-color: var(--cns-border); color: var(--cns-text); }
+    .callout-pns { background: var(--pns-bg); border-color: var(--pns-border); color: var(--pns-text); }
+    .callout-purple { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple-text); }
+
+    .emergency-banner {
+      background: linear-gradient(135deg, #be123c, #9f1239);
+      color: #fff; border-radius: 14px; padding: 15px 18px;
+      border: 1px solid #fb7185; box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35);
+      display: none;
+    }
+    .emergency-banner.show { display: block; }
+    .emergency-banner h3 { font-size: 0.92rem; font-weight: 800; letter-spacing: 0.03em; margin-bottom: 4px; }
+    .emergency-banner p { font-size: 0.8rem; color: #ffe4e6; }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border-subtle); }
+    table.clinical-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left; }
+    table.clinical-table th {
+      background: var(--bg-surface-2); color: var(--text-primary);
+      font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.clinical-table td {
+      padding: 9px 12px; border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary); vertical-align: top;
+    }
+    table.clinical-table tr:last-child td { border-bottom: none; }
+    table.clinical-table tr:hover td { background: var(--bg-surface-2); }
+
+    /* =========================================================================
+       4. INTERACTIVE SVGs (CORD, HAND KNOB, BRACHIAL PLEXUS)
+       ========================================================================= */
+    .svg-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .tract-el, .plex-el { cursor: pointer; transition: all 0.2s ease; }
+    .tract-el:hover, .plex-el:hover { filter: brightness(1.22); }
+    .tract-inspected { stroke: #facc15 !important; stroke-width: 3 !important; filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.7)); }
+    .mri-overlay { display: none; pointer-events: none; }
+    .mri-overlay.active { display: inline; }
+
+    .plex-active {
+      stroke: #facc15 !important;
+      stroke-width: 3 !important;
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.75));
+    }
+
+    .pathway-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+    .pathway-node {
+      padding: 10px 8px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg-surface-2); text-align: center; cursor: pointer; transition: all 0.18s;
+    }
+    .pathway-node.active {
+      background: #4f46e5; border-color: #4f46e5; color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+    .pathway-node .node-title { font-size: 0.77rem; font-weight: 700; }
+    .pathway-node .node-sub { font-size: 0.68rem; opacity: 0.85; margin-top: 2px; }
+
+    .accordion-item { border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-surface); overflow: hidden; }
+    .accordion-header {
+      width: 100%; background: var(--bg-surface-2); border: none; padding: 13px 16px;
+      text-align: left; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; cursor: pointer; color: var(--text-primary); font-weight: 700; font-size: 0.85rem;
+    }
+    .accordion-body { display: none; padding: 14px 16px; font-size: 0.82rem; color: var(--text-secondary); border-top: 1px solid var(--border-subtle); }
+    .accordion-item.open .accordion-body { display: block; }
+    .accordion-item.open .acc-arrow { transform: rotate(180deg); }
+    .acc-arrow { transition: transform 0.2s; font-size: 0.75rem; }
+
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 12px 14px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--bg-surface-2);
+      color: var(--text-primary); font-size: 0.84rem; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.15s;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--cns); background: var(--cns-bg); }
+    .quiz-opt.correct { border-color: #10b981; background: var(--pns-bg); color: var(--pns-text); font-weight: 700; }
+    .quiz-opt.wrong { border-color: #f43f5e; background: var(--red-bg); color: var(--red-text); }
+    .quiz-letter {
+      width: 24px; height: 24px; border-radius: 6px; background: var(--bg-surface);
+      border: 1px solid var(--border); display: inline-flex; align-items: center;
+      justify-content: center; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+    }
+
+    #toast {
+      position: fixed; bottom: 22px; right: 22px; background: #0f172a; color: #f8fafc;
+      border: 1px solid #4f46e5; padding: 10px 16px; border-radius: 10px;
+      font-size: 0.82rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      z-index: 100; opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+      /* Region switch (lower / upper extremity) */
+    .header-top { flex-wrap: wrap; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .region-switch { display: flex; padding: 3px; gap: 3px; background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: 11px; }
+    .region-switch a { padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); text-decoration: none; white-space: nowrap; }
+    .region-switch a:hover { color: var(--text-primary); }
+    .region-switch a[aria-current="page"] { background: var(--cns); color: #fff; }
+    .region-switch a:focus-visible, .theme-btn:focus-visible { outline: 2px solid var(--cns); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================= -->
+  <!-- TOP NAVIGATION HEADER                                                   -->
+  <!-- ======================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">UE</div>
+          <div>
+            <h1>NeuroLocalizer Pro: Upper Extremity <span class="badge badge-cns" style="margin-left:6px;">Residency Edition</span></h1>
+            <p>Cortex • Cervical Cord • Brachial Plexus • Peripheral Nerves <span>| Bedside, MRI &amp; NCS/EMG</span></p>
+          </div>
+        </div>
+        <div class="hdr-actions">
+          <nav class="region-switch" aria-label="Body region"><a href="./">Lower limb</a><a href="upper.html" aria-current="page">Upper limb</a></nav>
+          <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">
+            <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" onclick="switchTab('m1')" id="btn-m1">1. Bedside Localizer</button>
+        <button class="nav-tab" onclick="switchTab('m2')" id="btn-m2">2. Cord, Hand Knob &amp; Plexus Atlas</button>
+        <button class="nav-tab" onclick="switchTab('m3')" id="btn-m3">3. PNS Discriminators</button>
+        <button class="nav-tab" onclick="switchTab('m4')" id="btn-m4">4. UE NCS/EMG Decoder</button>
+        <button class="nav-tab" onclick="switchTab('m5')" id="btn-m5">5. Traps &amp; Workup Builder</button>
+        <button class="nav-tab" onclick="switchTab('m6')" id="btn-m6">6. Residency Board Drill (12)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: BEDSIDE LOCALIZER (15 HIGH-YIELD UE PRESETS)                -->
+    <!-- ===================================================================== -->
+    <section id="tab-m1" class="tab-panel active">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">15 High-Yield Upper Extremity Syndrome Presets</div>
+              <div class="card-sub">Select any preset to populate exam findings immediately, or customize inputs manually below.</div>
+            </div>
+            <button class="btn btn-sm" onclick="resetM1()">↺ Reset Exam</button>
+          </div>
+          <div id="m1-presets" class="row-wrap"></div>
+        </div>
+
+        <div class="grid-12">
+          <!-- Left: Interactive Exam Controls -->
+          <div class="stack">
+            <div class="card stack">
+              <div class="card-title"><span class="badge badge-cns">P1</span> Motor Pattern (Paresis) &amp; Reflexes</div>
+              <div>
+                <label class="field-label" for="m1-motor">Motor Pattern</label>
+                <select id="m1-motor" class="input-select" onchange="runM1()">
+                  <option value="none">None / Pure Sensory (5/5 Strength)</option>
+                  <option value="pyramidal">Pyramidal UE (Extensors &lt; Flexors / Distal Fine Motor)</option>
+                  <option value="proximal">Proximal Shoulder / Arm (C5–C6 / Myopathy)</option>
+                  <option value="wrist_drop">Wrist + Finger Drop (ECRL + EDC + BR)</option>
+                  <option value="finger_drop">Finger Drop Only (Radial Wrist Deviation)</option>
+                  <option value="intrinsic">Intrinsic Hand (Claw / Ape / Hypothenar-Thenar)</option>
+                  <option value="split_hand">Split Hand (APB/FDI &lt;&lt; ADM) / Oblique Forearm</option>
+                  <option value="multifocal">Pure Motor Multifocal / Patchy (AIN/Long Thoracic)</option>
+                  <option value="man_barrel">Man-in-a-Barrel (Bilateral Brachial Diplegia)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="m1-reflex">Deep Tendon Reflexes</label>
+                <select id="m1-reflex" class="input-select" onchange="runM1()">
+                  <option value="normal">Normal (2+)</option>
+                  <option value="hyper">Hyperreflexia / Hoffmann (+)</option>
+                  <option value="inverted">Inverted Radial Reflex (Absent BR + Brisk Finger Flexion)</option>
+                  <option value="abs_c56">Absent Biceps / Brachioradialis (C5–C6)</option>
+                  <option value="abs_c7">Absent Triceps (C7)</option>
+                  <option value="global_abs">Globally Absent / Areflexic</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <div class="card-title"><span class="badge badge-pns">P2 &amp; P3</span> Paresthesia &amp; Proprioception</div>
+              <div>
+                <label class="field-label" for="m1-pain">Paresthesia / Pain Distribution</label>
+                <select id="m1-pain" class="input-select" onchange="runM1()">
+                  <option value="none">None (Pure Motor)</option>
+                  <option value="c56">C5–C6 Lateral Arm / Forearm / Thumb</option>
+                  <option value="c7">C7 Middle Finger (Digit 3)</option>
+                  <option value="c8t1">C8–T1 Medial Forearm / 4th–5th Digits</option>
+                  <option value="cts">Palmar Lateral 3.5 Digits (Palm Spared)</option>
+                  <option value="ulnar">Medial 1.5 Digits + Dorsal Ulnar Hand</option>
+                  <option value="cape">Cape-like Suspended Pain/Temp Loss</option>
+                  <option value="patchy">Patchy Non-Length-Dependent</option>
+                  <option value="shoulder_pain">Severe Antecedent Nocturnal Shoulder Pain</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="m1-prop">Proprioception / Large-Fiber</label>
+                <select id="m1-prop" class="input-select" onchange="runM1()">
+                  <option value="preserved">Preserved</option>
+                  <option value="pseudoathetosis">Pseudoathetosis / Severe Sensory Ataxia</option>
+                  <option value="glove">Glove-Stocking Vibration / JPS Loss</option>
+                  <option value="ipsi_cord">Ipsilateral Cord Dorsal Column Loss</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <div class="card-title"><span class="badge badge-amber">Signs</span> Bedside Special Signs &amp; Tempo</div>
+              <div class="check-grid">
+                <label class="check-item"><input type="checkbox" id="sg-hoff" onchange="runM1()">Hoffmann's / Finger Escape</label>
+                <label class="check-item"><input type="checkbox" id="sg-lher" onchange="runM1()">Lhermitte's Sign</label>
+                <label class="check-item"><input type="checkbox" id="sg-spur" onchange="runM1()">Spurling's Sign (+)</label>
+                <label class="check-item"><input type="checkbox" id="sg-horn" onchange="runM1()">Horner's Syndrome</label>
+                <label class="check-item"><input type="checkbox" id="sg-wing" onchange="runM1()">Winged Scapula (Medial)</label>
+                <label class="check-item"><input type="checkbox" id="sg-ok" onchange="runM1()">OK-Sign Failure (Pinch)</label>
+                <label class="check-item"><input type="checkbox" id="sg-from" onchange="runM1()">Froment's / Wartenberg's</label>
+                <label class="check-item"><input type="checkbox" id="sg-cold" onchange="runM1()">Cold Paresis (Hirayama)</label>
+                <label class="check-item"><input type="checkbox" id="sg-teno" onchange="runM1()">Preserved Tenodesis</label>
+              </div>
+              <div>
+                <span class="field-label">Temporal Profile</span>
+                <div class="seg-group" id="m1-tempo-group">
+                  <button type="button" class="seg-btn" onclick="setM1Tempo('hyperacute')">Hyperacute<br><span style="font-weight:400;font-size:0.68rem;">Min–Hrs</span></button>
+                  <button type="button" class="seg-btn" onclick="setM1Tempo('acute')">Acute<br><span style="font-weight:400;font-size:0.68rem;">Days</span></button>
+                  <button type="button" class="seg-btn active" onclick="setM1Tempo('subacute')">Subacute<br><span style="font-weight:400;font-size:0.68rem;">Weeks</span></button>
+                  <button type="button" class="seg-btn" onclick="setM1Tempo('chronic')">Chronic<br><span style="font-weight:400;font-size:0.68rem;">Mos–Yrs</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Real-Time Localization Report -->
+          <div class="stack">
+            <div id="m1-emerg" class="emergency-banner">
+              <h3 id="m1-emerg-title">🚨 CLINICAL EMERGENCY</h3>
+              <p id="m1-emerg-text"></p>
+            </div>
+
+            <div class="card stack">
+              <div class="card-header" style="margin-bottom:0;">
+                <span class="badge badge-cns" id="m1-out-comp">CNS</span>
+                <span class="badge badge-neutral mono" id="m1-out-conf">Confidence: 96%</span>
+              </div>
+              <div>
+                <h2 id="m1-out-primary" style="font-size:1.32rem; font-weight:800; letter-spacing:-0.02em;">—</h2>
+                <div id="m1-out-ruleout" style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;"></div>
+              </div>
+
+              <div class="grid-3">
+                <div class="callout callout-cns" style="padding:11px;">
+                  <div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">Paresis Pathway</div>
+                  <div id="m1-p1" style="font-size:0.78rem;">—</div>
+                </div>
+                <div class="callout callout-pns" style="padding:11px;">
+                  <div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">Paresthesia / Pain</div>
+                  <div id="m1-p2" style="font-size:0.78rem;">—</div>
+                </div>
+                <div class="callout callout-purple" style="padding:11px;">
+                  <div style="font-size:0.7rem;font-weight:800;text-transform:uppercase;margin-bottom:4px;">Proprioception</div>
+                  <div id="m1-p3" style="font-size:0.78rem;">—</div>
+                </div>
+              </div>
+
+              <div class="callout callout-amber">
+                <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;margin-bottom:3px;">⚠️ Residency Clinical Trap</div>
+                <div id="m1-trap" style="font-weight:500;">—</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Temporal-Stratified Differential Diagnosis</div>
+                <span class="badge badge-neutral mono" id="m1-tempo-badge">Subacute (Weeks)</span>
+              </div>
+              <ul id="m1-ddx" style="padding-left:18px; font-size:0.83rem; color:var(--text-secondary); display:flex; flex-direction:column; gap:5px;"></ul>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:12px;">Targeted Next-Step Workup</div>
+              <div class="grid-3">
+                <div style="background:var(--bg-surface-2); padding:12px; border-radius:11px; border:1px solid var(--border-subtle);">
+                  <div class="badge badge-purple" style="margin-bottom:6px;">MRI Protocol</div>
+                  <div id="m1-mri" style="font-size:0.78rem; color:var(--text-secondary);"></div>
+                </div>
+                <div style="background:var(--bg-surface-2); padding:12px; border-radius:11px; border:1px solid var(--border-subtle);">
+                  <div class="badge badge-pns" style="margin-bottom:6px;">NCS / EMG Key Studies</div>
+                  <div id="m1-ncs" class="mono" style="font-size:0.74rem; color:var(--text-secondary);"></div>
+                </div>
+                <div style="background:var(--bg-surface-2); padding:12px; border-radius:11px; border:1px solid var(--border-subtle);">
+                  <div class="badge badge-cns" style="margin-bottom:6px;">Tier-1 Labs / Action</div>
+                  <div id="m1-labs" style="font-size:0.78rem; color:var(--text-secondary);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: CERVICAL CORD, HAND KNOB & BRACHIAL PLEXUS ATLAS            -->
+    <!-- ===================================================================== -->
+    <section id="tab-m2" class="tab-panel">
+      <div class="stack">
+        <div class="card">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div class="card-title">Interactive Anatomical &amp; MRI Atlas</div>
+              <div class="card-sub">Switch between Tab A (Axial Cervical Cord, 7 MRI Overlays &amp; Cortical Hand Knob) and Tab B (Interactive Brachial Plexus).</div>
+            </div>
+            <div class="seg-group" style="max-width:420px;">
+              <button class="seg-btn active" id="m2-btn-a" onclick="setM2Tab('a')">Tab A: Cervical Cord &amp; Hand Knob</button>
+              <button class="seg-btn" id="m2-btn-b" onclick="setM2Tab('b')">Tab B: Brachial Plexus SVG</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB A: AXIAL CERVICAL CORD + 7 MRI OVERLAYS + HAND KNOB MINI-SVG -->
+        <div id="m2-panel-a" class="stack">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">7 Axial Cervical Cord MRI Patterns (Click Overlay or Any Tract)</div>
+              <button class="btn btn-sm" onclick="toggleHandKnob()" id="hk-toggle-btn">🧠 Toggle Cortical Hand Knob Mini-SVG</button>
+            </div>
+            <div id="m2-mri-bar" class="row-wrap"></div>
+          </div>
+
+          <div class="grid-12 grid-12-even">
+            <div class="card svg-box">
+              <div style="width:100%; display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); margin-bottom:6px;" class="mono">
+                <span>POSTERIOR (CUNEATUS = UE LATERAL)</span>
+                <span id="m2-cord-badge" class="badge badge-cns">Cervical Somatotopy</span>
+              </div>
+
+              <!-- Axial Cervical Cord SVG -->
+              <svg viewBox="0 0 540 400" style="width:100%; max-width:520px; height:auto;">
+                <path d="M 270 35 C 408 35, 505 102, 505 198 C 505 294, 408 362, 282 362 L 270 302 L 258 362 C 132 362, 35 294, 35 198 C 35 102, 132 35, 270 35 Z"
+                      fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+                <line x1="270" y1="35" x2="270" y2="160" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+
+                <!-- Gray Butterfly -->
+                <path d="M 232 182 C 210 155, 190 105, 175 90 C 163 102, 172 150, 188 188 C 166 210, 156 262, 178 288 C 200 302, 226 268, 236 225 L 304 225 C 314 268, 340 302, 362 288 C 384 262, 374 210, 352 188 C 368 150, 377 102, 365 90 C 350 105, 330 155, 308 182 Z"
+                      fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+                <circle cx="270" cy="204" r="6" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
+
+                <!-- Clickable Tracts -->
+                <!-- Gracilis (Medial = LE) -->
+                <path class="tract-el" data-tr="gracilis" onclick="inspectUeTract('gracilis')" d="M 268 44 C 248 44, 232 50, 226 58 L 240 155 L 268 155 Z" fill="#38bdf8" fill-opacity="0.55" stroke="#7dd3fc" stroke-width="1.5"/>
+                <path class="tract-el" data-tr="gracilis" onclick="inspectUeTract('gracilis')" d="M 272 44 C 292 44, 308 50, 314 58 L 300 155 L 272 155 Z" fill="#38bdf8" fill-opacity="0.55" stroke="#7dd3fc" stroke-width="1.5"/>
+                <!-- Cuneatus (Lateral = UE!) -->
+                <path class="tract-el" data-tr="cuneatus" onclick="inspectUeTract('cuneatus')" d="M 222 59 C 194 67, 180 78, 174 88 L 208 155 L 236 155 Z" fill="#06b6d4" fill-opacity="0.72" stroke="#67e8f9" stroke-width="1.5"/>
+                <path class="tract-el" data-tr="cuneatus" onclick="inspectUeTract('cuneatus')" d="M 318 59 C 346 67, 360 78, 366 88 L 332 155 L 304 155 Z" fill="#06b6d4" fill-opacity="0.72" stroke="#67e8f9" stroke-width="1.5"/>
+
+                <!-- Lateral CST (Medial=C, Mid=T, Lat=L/S) -->
+                <ellipse class="tract-el" data-tr="cst" onclick="inspectUeTract('cst')" cx="132" cy="175" rx="40" ry="27" transform="rotate(-14 132 175)" fill="#6366f1" fill-opacity="0.78" stroke="#a5b4fc" stroke-width="1.5"/>
+                <ellipse class="tract-el" data-tr="cst" onclick="inspectUeTract('cst')" cx="408" cy="175" rx="40" ry="27" transform="rotate(14 408 175)" fill="#6366f1" fill-opacity="0.78" stroke="#a5b4fc" stroke-width="1.5"/>
+
+                <!-- Lateral STT (Medial=C, Lat=S) -->
+                <path class="tract-el" data-tr="stt" onclick="inspectUeTract('stt')" d="M 84 235 C 96 272, 120 302, 152 316 C 160 300, 150 270, 134 244 C 118 222, 96 220, 84 235 Z" fill="#f59e0b" fill-opacity="0.75" stroke="#fcd34d" stroke-width="1.5"/>
+                <path class="tract-el" data-tr="stt" onclick="inspectUeTract('stt')" d="M 456 235 C 444 272, 420 302, 388 316 C 380 300, 390 270, 406 244 C 422 222, 444 220, 456 235 Z" fill="#f59e0b" fill-opacity="0.75" stroke="#fcd34d" stroke-width="1.5"/>
+
+                <!-- Anterior Horn Cells (Medial=Axial, Lateral=Distal Hand) -->
+                <circle class="tract-el" data-tr="ahc" onclick="inspectUeTract('ahc')" cx="198" cy="260" r="20" fill="#10b981" fill-opacity="0.8" stroke="#6ee7b7" stroke-width="1.5"/>
+                <circle class="tract-el" data-tr="ahc" onclick="inspectUeTract('ahc')" cx="342" cy="260" r="20" fill="#10b981" fill-opacity="0.8" stroke="#6ee7b7" stroke-width="1.5"/>
+
+                <!-- Anterior White Commissure -->
+                <rect class="tract-el" data-tr="awc" onclick="inspectUeTract('awc')" x="236" y="228" width="68" height="17" rx="7" fill="#a855f7" fill-opacity="0.82" stroke="#d8b4fe" stroke-width="1.5"/>
+
+                <!-- === 7 AXIAL MRI OVERLAYS === -->
+                <!-- 1. Syringomyelia / Central Cord -->
+                <g id="ov-syrinx" class="mri-overlay">
+                  <ellipse cx="270" cy="212" rx="92" ry="48" fill="#c084fc" fill-opacity="0.78" stroke="#f3e8ff" stroke-width="3"/>
+                </g>
+                <!-- 2. Hirayama Flexion MRI (Anterior shift of posterior dura + crescentic venous enhancement + asymmetric AHC) -->
+                <g id="ov-hirayama" class="mri-overlay">
+                  <path d="M 110 26 Q 270 80 430 26 Q 270 5 110 26 Z" fill="#f43f5e" fill-opacity="0.85" stroke="#fecdd3" stroke-width="2.5"/>
+                  <ellipse cx="342" cy="260" rx="22" ry="13" fill="#fef08a" fill-opacity="0.95" stroke="#f59e0b" stroke-width="2.5"/>
+                </g>
+                <!-- 3. CSM Pancake Band -->
+                <g id="ov-pancake" class="mri-overlay">
+                  <rect x="80" y="162" width="380" height="58" rx="26" fill="#f472b6" fill-opacity="0.78" stroke="#fbcfe8" stroke-width="3"/>
+                </g>
+                <!-- 4. MS Dorsolateral Wedge (Cuneatus -> Useless Hand) -->
+                <g id="ov-ms" class="mri-overlay">
+                  <path d="M 312 52 C 378 65, 435 105, 452 155 L 352 162 L 304 148 Z" fill="#93c5fd" fill-opacity="0.9" stroke="#eff6ff" stroke-width="3"/>
+                </g>
+                <!-- 5. Snake Eyes / Owl's Eyes -->
+                <g id="ov-snake" class="mri-overlay">
+                  <circle cx="198" cy="260" r="19" fill="#fef08a" fill-opacity="0.95" stroke="#f59e0b" stroke-width="3"/>
+                  <circle cx="342" cy="260" r="19" fill="#fef08a" fill-opacity="0.95" stroke="#f59e0b" stroke-width="3"/>
+                </g>
+                <!-- 6. SACD Inverted-V -->
+                <g id="ov-sacd" class="mri-overlay">
+                  <path d="M 268 46 L 218 62 L 238 155 L 268 155 Z" fill="#e0f2fe" fill-opacity="0.92" stroke="#38bdf8" stroke-width="3"/>
+                  <path d="M 272 46 L 322 62 L 302 155 L 272 155 Z" fill="#e0f2fe" fill-opacity="0.92" stroke="#38bdf8" stroke-width="3"/>
+                </g>
+                <!-- 7. NMOSD Central LETM + Bright Spotty -->
+                <g id="ov-nmosd" class="mri-overlay">
+                  <ellipse cx="270" cy="204" rx="125" ry="92" fill="#c4b5fd" fill-opacity="0.65" stroke="#8b5cf6" stroke-width="3"/>
+                  <circle cx="242" cy="195" r="14" fill="#ffffff" stroke="#a78bfa" stroke-width="2"/>
+                  <circle cx="298" cy="212" r="11" fill="#ffffff" stroke="#a78bfa" stroke-width="2"/>
+                </g>
+
+                <!-- Labels -->
+                <text x="270" y="24" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="700">Gracilis (Med=LE) | Cuneatus (Lat=UE)</text>
+                <text x="132" y="172" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" pointer-events="none">Lat. CST</text>
+                <text x="132" y="185" text-anchor="middle" fill="#e0e7ff" font-size="8.5" pointer-events="none">L/S ← T ← C (Med)</text>
+                <text x="408" y="172" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" pointer-events="none">Lat. CST</text>
+                <text x="408" y="185" text-anchor="middle" fill="#e0e7ff" font-size="8.5" pointer-events="none">(Med) C → T → L/S</text>
+                <text x="118" y="274" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800" pointer-events="none">STT</text>
+                <text x="422" y="274" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800" pointer-events="none">STT</text>
+                <text x="198" y="264" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" pointer-events="none">AHC</text>
+                <text x="342" y="264" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700" pointer-events="none">AHC</text>
+                <text x="270" y="240" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" pointer-events="none">AWC</text>
+                <text x="270" y="388" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-family="monospace">ANTERIOR • Medial AHC=Axial, Lateral AHC=Distal Hand</text>
+              </svg>
+
+              <!-- Toggleable Cortical Hand Knob Mini-SVG -->
+              <div id="hand-knob-box" style="display:none; width:100%; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <strong style="font-size:0.82rem; color:var(--cns);">Axial Precentral Gyrus "Omega / Epsilon" Hand Knob</strong>
+                  <span class="badge badge-red">Pseudo-Peripheral Palsy</span>
+                </div>
+                <svg viewBox="0 0 420 140" style="width:100%; max-width:420px; height:auto; background:#0f172a; border-radius:10px; border:1px solid #334155;">
+                  <path d="M 30 95 Q 110 95 140 65 Q 165 25 210 25 Q 255 25 280 65 Q 310 95 390 95" fill="none" stroke="#94a3b8" stroke-width="14" stroke-linecap="round"/>
+                  <path d="M 30 118 Q 115 118 152 84 Q 175 50 210 50 Q 245 50 268 84 Q 305 118 390 118" fill="none" stroke="#475569" stroke-width="4" stroke-dasharray="4 3"/>
+                  <circle cx="210" cy="27" r="14" fill="#f43f5e" fill-opacity="0.88" stroke="#fecdd3" stroke-width="2.5"/>
+                  <text x="210" y="31" text-anchor="middle" fill="#fff" font-size="9" font-weight="800">DWI+</text>
+                  <text x="210" y="74" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">Precentral Gyrus (Ω Knob)</text>
+                  <text x="85" y="42" text-anchor="middle" fill="#94a3b8" font-size="9">Lateral (Radial-like)</text>
+                  <text x="335" y="42" text-anchor="middle" fill="#94a3b8" font-size="9">Medial (Ulnar-like)</text>
+                  <text x="210" y="132" text-anchor="middle" fill="#cbd5e1" font-size="9" font-family="monospace">Central Sulcus (Posterior) • Preserved Tenodesis!</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card stack" id="m2-cord-detail"></div>
+          </div>
+        </div>
+
+        <!-- TAB B: INTERACTIVE BRACHIAL PLEXUS SVG -->
+        <div id="m2-panel-b" class="stack" style="display:none;">
+          <div class="grid-12 grid-12-even">
+            <div class="card svg-box">
+              <div style="width:100%; display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); margin-bottom:6px;" class="mono">
+                <span>ROOTS → TRUNKS → CORDS → NERVES</span>
+                <span class="badge badge-pns">Click Any Node</span>
+              </div>
+              <svg viewBox="0 0 640 380" style="width:100%; height:auto;">
+                <!-- Stage Headers -->
+                <text x="48" y="20" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">ROOTS</text>
+                <text x="180" y="20" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">TRUNKS</text>
+                <text x="335" y="20" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">CORDS</text>
+                <text x="530" y="20" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">TERMINAL NERVES</text>
+
+                <!-- Connecting Lines (Divisions & Paths) -->
+                <g stroke="#475569" stroke-width="2.5" fill="none">
+                  <!-- Roots to Trunks -->
+                  <path d="M 75 65 L 145 92"/>
+                  <path d="M 75 125 L 145 98"/>
+                  <path d="M 75 190 L 145 190"/>
+                  <path d="M 75 255 L 145 282"/>
+                  <path d="M 75 315 L 145 288"/>
+                  <!-- Trunks to Cords (Ant/Post Divisions) -->
+                  <path d="M 218 95 L 295 95"/>
+                  <path d="M 218 190 L 295 100"/>
+                  <path d="M 218 95 L 295 190" stroke-dasharray="4 2"/>
+                  <path d="M 218 190 L 295 190" stroke-dasharray="4 2"/>
+                  <path d="M 218 285 L 295 190" stroke-dasharray="4 2"/>
+                  <path d="M 218 285 L 295 285"/>
+                  <!-- Cords to Terminal Nerves -->
+                  <path d="M 378 95 L 455 62"/>
+                  <path d="M 378 95 L 455 232"/>
+                  <path d="M 378 190 L 455 120"/>
+                  <path d="M 378 190 L 455 176"/>
+                  <path d="M 378 285 L 455 240"/>
+                  <path d="M 378 285 L 455 296"/>
+                </g>
+
+                <!-- ROOTS -->
+                <g id="pl-c5" class="plex-el" onclick="selectPlex('c5')"><rect x="20" y="48" width="56" height="32" rx="8" fill="#4f46e5"/><text x="48" y="68" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">C5</text></g>
+                <g id="pl-c6" class="plex-el" onclick="selectPlex('c6')"><rect x="20" y="108" width="56" height="32" rx="8" fill="#4f46e5"/><text x="48" y="128" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">C6</text></g>
+                <g id="pl-c7" class="plex-el" onclick="selectPlex('c7')"><rect x="20" y="174" width="56" height="32" rx="8" fill="#4f46e5"/><text x="48" y="194" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">C7</text></g>
+                <g id="pl-c8" class="plex-el" onclick="selectPlex('c8')"><rect x="20" y="238" width="56" height="32" rx="8" fill="#4f46e5"/><text x="48" y="258" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">C8</text></g>
+                <g id="pl-t1" class="plex-el" onclick="selectPlex('t1')"><rect x="20" y="298" width="56" height="32" rx="8" fill="#4f46e5"/><text x="48" y="318" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">T1</text></g>
+
+                <!-- TRUNKS -->
+                <g id="pl-upper" class="plex-el" onclick="selectPlex('upper')"><rect x="142" y="76" width="78" height="38" rx="9" fill="#0891b2"/><text x="181" y="99" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">Upper Trunk</text></g>
+                <g id="pl-middle" class="plex-el" onclick="selectPlex('middle')"><rect x="142" y="171" width="78" height="38" rx="9" fill="#0891b2"/><text x="181" y="194" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">Middle Trunk</text></g>
+                <g id="pl-lower" class="plex-el" onclick="selectPlex('lower')"><rect x="142" y="266" width="78" height="38" rx="9" fill="#0891b2"/><text x="181" y="289" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">Lower Trunk</text></g>
+
+                <!-- CORDS -->
+                <g id="pl-lat" class="plex-el" onclick="selectPlex('lat')"><rect x="294" y="76" width="84" height="38" rx="9" fill="#7c3aed"/><text x="336" y="99" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">Lateral Cord</text></g>
+                <g id="pl-post" class="plex-el" onclick="selectPlex('post')"><rect x="294" y="171" width="84" height="38" rx="9" fill="#7c3aed"/><text x="336" y="194" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">Posterior Cord</text></g>
+                <g id="pl-med" class="plex-el" onclick="selectPlex('med')"><rect x="294" y="266" width="84" height="38" rx="9" fill="#7c3aed"/><text x="336" y="289" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">Medial Cord</text></g>
+
+                <!-- TERMINAL NERVES -->
+                <g id="pl-mc" class="plex-el" onclick="selectPlex('mc')"><rect x="454" y="44" width="166" height="34" rx="8" fill="#059669"/><text x="537" y="65" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Musculocutaneous (LABC)</text></g>
+                <g id="pl-ax" class="plex-el" onclick="selectPlex('ax')"><rect x="454" y="102" width="166" height="34" rx="8" fill="#059669"/><text x="537" y="123" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Axillary Nerve (C5–C6)</text></g>
+                <g id="pl-rad" class="plex-el" onclick="selectPlex('rad')"><rect x="454" y="160" width="166" height="34" rx="8" fill="#059669"/><text x="537" y="181" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Radial Nerve (C5–T1)</text></g>
+                <g id="pl-medn" class="plex-el" onclick="selectPlex('medn')"><rect x="454" y="218" width="166" height="34" rx="8" fill="#059669"/><text x="537" y="239" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Median Nerve (C6–T1)</text></g>
+                <g id="pl-uln" class="plex-el" onclick="selectPlex('uln')"><rect x="454" y="276" width="166" height="34" rx="8" fill="#059669"/><text x="537" y="297" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="700">Ulnar Nerve (C8–T1)</text></g>
+
+                <!-- PRE-PLEXUS & CUTANEOUS BRANCHES -->
+                <g id="pl-pre" class="plex-el" onclick="selectPlex('pre')"><rect x="20" y="344" width="280" height="28" rx="7" fill="#d97706"/><text x="160" y="362" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">Pre-Plexus: Dorsal Scapular (C5) &amp; Long Thoracic (C5–7)</text></g>
+                <g id="pl-mabc" class="plex-el" onclick="selectPlex('mabc')"><rect x="320" y="344" width="300" height="28" rx="7" fill="#d97706"/><text x="470" y="362" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">Branches: Suprascapular (Upper) &amp; MABC (Lower/Medial)</text></g>
+              </svg>
+            </div>
+
+            <div class="card stack" id="m2-plex-detail"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: PNS MASTER DISCRIMINATORS (4 SUB-TABS)                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-m3" class="tab-panel">
+      <div class="stack">
+        <div class="card">
+          <div class="seg-group">
+            <button class="seg-btn active" id="m3-b1" onclick="setM3Sub(1)">1. Wrist &amp; Finger Drop</button>
+            <button class="seg-btn" id="m3-b2" onclick="setM3Sub(2)">2. Intrinsic Hand (Claw/Ape/Split)</button>
+            <button class="seg-btn" id="m3-b3" onclick="setM3Sub(3)">3. Winged Scapula &amp; Shoulder</button>
+            <button class="seg-btn" id="m3-b4" onclick="setM3Sub(4)">4. Cervical Roots (C5–T1) &amp; Exit Rule</button>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 1: WRIST & FINGER DROP -->
+        <div id="m3-s1" class="card stack">
+          <div class="card-title">Wrist Drop &amp; Finger Drop Localizer</div>
+          <div class="pathway-row">
+            <div class="pathway-node" id="wd-pin"><div class="node-title">PIN Syndrome</div><div class="node-sub">Finger drop, Nl sens</div></div>
+            <div class="pathway-node" id="wd-spiral"><div class="node-title">Spiral Groove</div><div class="node-sub">Spares Triceps</div></div>
+            <div class="pathway-node" id="wd-axilla"><div class="node-title">Radial at Axilla</div><div class="node-sub">+ Triceps weak</div></div>
+            <div class="pathway-node" id="wd-post"><div class="node-title">Posterior Cord</div><div class="node-sub">+ Deltoid weak</div></div>
+            <div class="pathway-node" id="wd-c7"><div class="node-title">C7 Root</div><div class="node-sub">+ PT/FCR, Nl SNAP</div></div>
+            <div class="pathway-node" id="wd-ctx"><div class="node-title">Cortical Knob</div><div class="node-sub">Tenodesis (+), UMN</div></div>
+          </div>
+          <div id="wd-out" class="callout callout-pns"></div>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" id="wd-edc" checked onchange="runWristDrop()">Finger Extension (EDC) weak</label>
+            <label class="check-item"><input type="checkbox" id="wd-ecrl" checked onchange="runWristDrop()">Wrist Extension (ECRL) weak</label>
+            <label class="check-item"><input type="checkbox" id="wd-br" checked onchange="runWristDrop()">Brachioradialis weak</label>
+            <label class="check-item"><input type="checkbox" id="wd-tri" onchange="runWristDrop()">Triceps weak</label>
+            <label class="check-item"><input type="checkbox" id="wd-delt" onchange="runWristDrop()">Deltoid weak (Axillary)</label>
+            <label class="check-item"><input type="checkbox" id="wd-pt" onchange="runWristDrop()">Pronator Teres / FCR weak</label>
+            <label class="check-item"><input type="checkbox" id="wd-sr" checked onchange="runWristDrop()">Sup. Radial Sensation / SNAP ↓</label>
+            <label class="check-item"><input type="checkbox" id="wd-teno" onchange="runWristDrop()">Preserved Tenodesis / UMN</label>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2: INTRINSIC HAND WEAKNESS -->
+        <div id="m3-s2" class="card stack" style="display:none;">
+          <div class="card-title">Intrinsic Hand Weakness ("Claw / Ape / Split Hand") Localizer</div>
+          <div class="pathway-row">
+            <div class="pathway-node" id="ih-guyon"><div class="node-title">Guyon's Canal</div><div class="node-sub">Spares DUC &amp; FCU</div></div>
+            <div class="pathway-node" id="ih-cubital"><div class="node-title">Cubital Tunnel</div><div class="node-sub">+ FDP4/5, FCU, DUC</div></div>
+            <div class="pathway-node" id="ih-cts"><div class="node-title">Carpal Tunnel</div><div class="node-sub">APB only, spares palm</div></div>
+            <div class="pathway-node" id="ih-ntos"><div class="node-title">Lower Trunk / nTOS</div><div class="node-sub">APB&gt;ADM, ↓MABC</div></div>
+            <div class="pathway-node" id="ih-c8t1"><div class="node-title">C8–T1 Root</div><div class="node-sub">+ EIP, Nl SNAPs</div></div>
+            <div class="pathway-node" id="ih-als"><div class="node-title">ALS (Split Hand)</div><div class="node-sub">APB/FDI &lt;&lt; ADM</div></div>
+            <div class="pathway-node" id="ih-hira"><div class="node-title">Hirayama</div><div class="node-sub">Young M, cold paresis</div></div>
+          </div>
+          <div id="ih-out" class="callout callout-cns"></div>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" id="ih-apb" onchange="runIntrinsic()">APB (Thenar) weak</label>
+            <label class="check-item"><input type="checkbox" id="ih-fdi" checked onchange="runIntrinsic()">FDI (1st Dorsal Inteross.) weak</label>
+            <label class="check-item"><input type="checkbox" id="ih-adm" checked onchange="runIntrinsic()">ADM (Hypothenar) weak</label>
+            <label class="check-item"><input type="checkbox" id="ih-fpl" onchange="runIntrinsic()">FPL (AIN) weak</label>
+            <label class="check-item"><input type="checkbox" id="ih-fdp" checked onchange="runIntrinsic()">FDP 4/5 &amp; FCU weak</label>
+            <label class="check-item"><input type="checkbox" id="ih-eip" onchange="runIntrinsic()">EIP (C8 Radial) weak</label>
+            <label class="check-item"><input type="checkbox" id="ih-duc" checked onchange="runIntrinsic()">Dorsal Ulnar Cutaneous ↓</label>
+            <label class="check-item"><input type="checkbox" id="ih-pcm" onchange="runIntrinsic()">Palmar Cutaneous Median ↓</label>
+            <label class="check-item"><input type="checkbox" id="ih-mabc" onchange="runIntrinsic()">MABC Sensory / SNAP ↓</label>
+            <label class="check-item"><input type="checkbox" id="ih-horn" onchange="runIntrinsic()">Horner's Sign (+)</label>
+            <label class="check-item"><input type="checkbox" id="ih-cold" onchange="runIntrinsic()">Cold Paresis / Spared BR</label>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 3: WINGED SCAPULA & SHOULDER -->
+        <div id="m3-s3" class="stack" style="display:none;">
+          <div class="grid-3">
+            <div class="card stack">
+              <span class="badge badge-pns">Long Thoracic Nerve (C5–C7)</span>
+              <h3 style="font-size:1rem;font-weight:800;">Serratus Anterior — Medial Winging</h3>
+              <p style="font-size:0.8rem;color:var(--text-secondary);">Medial border of scapula wings out prominently on <strong>forward pushing (wall push-up)</strong>. Classic in Parsonage-Turner Syndrome &amp; axillary lymph node dissection.</p>
+            </div>
+            <div class="card stack">
+              <span class="badge badge-cns">Spinal Accessory Nerve (CN XI)</span>
+              <h3 style="font-size:1rem;font-weight:800;">Trapezius — Lateral Winging</h3>
+              <p style="font-size:0.8rem;color:var(--text-secondary);">Shoulder droop + lateral scapular displacement, worse on <strong>arm abduction</strong>. Classic iatrogenic injury after posterior triangle cervical lymph node biopsy.</p>
+            </div>
+            <div class="card stack">
+              <span class="badge badge-amber">Dorsal Scapular Nerve (C5)</span>
+              <h3 style="font-size:1rem;font-weight:800;">Rhomboids — Mild Lateral Winging</h3>
+              <p style="font-size:0.8rem;color:var(--text-secondary);">Weak scapular retraction. <strong>EMG Pearl:</strong> Rhomboids arise directly from the C5 root (pre-plexus)—abnormal Rhomboid EMG rules OUT Upper Trunk plexopathy!</p>
+            </div>
+            <div class="card stack">
+              <span class="badge badge-purple">Suprascapular Nerve (Upper Trunk)</span>
+              <h3 style="font-size:1rem;font-weight:800;">Supraspinatus &amp; Infraspinatus</h3>
+              <p style="font-size:0.8rem;color:var(--text-secondary);">Weak initial 15° abduction &amp; external rotation. Entrapment at spinoglenoid notch (ganglion cyst/volleyball) spares supraspinatus and hits infraspinatus alone.</p>
+            </div>
+            <div class="card stack">
+              <span class="badge badge-red">Axillary Nerve (Posterior Cord)</span>
+              <h3 style="font-size:1rem;font-weight:800;">Deltoid &amp; Teres Minor</h3>
+              <p style="font-size:0.8rem;color:var(--text-secondary);">Weak shoulder abduction (&gt;15°) + sensory loss over lateral shoulder <strong>("Regimental Badge" patch)</strong>. Classic after anterior shoulder dislocation or humeral neck fracture.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 4: CERVICAL ROOTS (C5–T1) & EXIT RULE -->
+        <div id="m3-s4" class="card stack" style="display:none;">
+          <div class="callout callout-amber">
+            <strong>⚠️ The Cervical Root Exit Rule (Board Favorite):</strong><br>
+            • <strong>C1–C7 roots</strong> exit <strong>ABOVE</strong> their corresponding numbered vertebra (e.g., C5–C6 disc compresses <strong>C6 root</strong>; C6–C7 disc compresses <strong>C7 root</strong>).<br>
+            • <strong>C8 root</strong> exits <strong>BELOW C7</strong> (C7–T1 foramen).<br>
+            • <strong>T1 and below</strong> exit <strong>BELOW</strong> their corresponding numbered vertebra.
+          </div>
+          <div id="m3-root-pills" class="row-wrap"></div>
+          <div id="m3-root-detail" style="background:var(--bg-surface-2); padding:14px; border-radius:12px; border:1px solid var(--border-subtle); font-size:0.83rem;" class="stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: UPPER EXTREMITY NCS / EMG DECODER                           -->
+    <!-- ===================================================================== -->
+    <section id="tab-m4" class="tab-panel">
+      <div class="stack">
+        <div class="card stack">
+          <div class="card-title">Interactive Preganglionic vs. Postganglionic SNAP Law Visualizer (9 UE Sites)</div>
+          <div class="pathway-row" id="m4-snap-nodes"></div>
+          <div id="m4-snap-detail" class="grid-3"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card stack">
+            <div class="card-title">High-Yield UE Tie-Breaker SNAPs</div>
+            <div class="table-wrap">
+              <table class="clinical-table">
+                <thead><tr><th>SNAP Study</th><th>Root / Trunk / Cord</th><th>Localization Pearl</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono"><strong>LABC</strong></td><td>C5–C6 / Upper / Lateral</td><td>Most sensitive SNAP for Upper Trunk &amp; Lateral Cord plexopathy.</td></tr>
+                  <tr><td class="mono"><strong>Sup. Radial / D1</strong></td><td>C6 / Upper / Posterior</td><td>Abnormal in Upper Trunk, Posterior Cord, Spiral Groove; <strong>Normal in C6 root &amp; PIN</strong>.</td></tr>
+                  <tr><td class="mono"><strong>Median D3</strong></td><td>C7 / Middle / Lateral</td><td>Abnormal in CTS, Middle Trunk; <strong>Normal in C7 root</strong>.</td></tr>
+                  <tr><td class="mono"><strong>Ulnar D5 &amp; DUC</strong></td><td>C8 / Lower / Medial</td><td>DUC abnormal in Cubital Tunnel &amp; Lower Trunk; <strong>Normal in Guyon's Canal &amp; C8 root</strong>.</td></tr>
+                  <tr><td class="mono"><strong>MABC</strong></td><td>T1 / Lower / Medial</td><td><strong>Gold-standard SNAP for Lower Trunk / nTOS (Gilliatt-Sumner)</strong>; spared in Ulnar nerve!</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="card-title">5 UE EMG "Tie-Breaker" Muscles &amp; Split-Hand Index</div>
+            <div class="stack" style="gap:8px; font-size:0.8rem;">
+              <div style="padding:9px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <span class="badge badge-pns mono">1. Rhomboids / Serratus Anterior</span> — Pre-plexus (C5–C7 roots). Abnormal = <strong>Root/Pre-plexus</strong> (rules out Upper Trunk).
+              </div>
+              <div style="padding:9px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <span class="badge badge-pns mono">2. Pronator Teres / FCR</span> — C6–C7 Median. Abnormal in weak Triceps = <strong>C7 Radiculopathy</strong> (rules out Radial/Posterior Cord).
+              </div>
+              <div style="padding:9px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <span class="badge badge-pns mono">3. EIP / EPB</span> — C8 Radial. Abnormal in weak FDI/ADM = <strong>C8/Lower Trunk</strong> (rules out Ulnar nerve).
+              </div>
+              <div style="padding:9px 12px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
+                <span class="badge badge-pns mono">4. Brachioradialis</span> — C5–C6 Radial. Spared in <strong>PIN</strong> &amp; <strong>Hirayama ("oblique amyotrophy")</strong>; weak in Spiral Groove.
+              </div>
+              <div style="padding:9px 12px; border-radius:10px; background:var(--purple-bg); border:1px solid var(--purple-border); color:var(--purple-text);">
+                <strong>5. Split-Hand Index (ALS):</strong> <span class="mono">SI = (APB × FDI) / ADM &lt; 5.2</span> strongly supports ALS (preferential lateral hand cortical/AHC loss).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card stack">
+            <div class="card-title">Crucial UE NCS Pitfalls &amp; Anastomoses</div>
+            <div class="callout callout-amber">
+              <strong>Martin-Gruber Anastomosis (15–30% of population):</strong> Median-to-Ulnar motor crossover in forearm.<br>
+              • Causes <strong>pseudo-ulnar conduction block</strong> across the forearm (ulnar CMAP drops at elbow vs. wrist).<br>
+              • In Carpal Tunnel Syndrome, causes <strong>supranormal median forearm CV (&gt;70 m/s)</strong> and an <strong>initial positive deflection</strong> on elbow stimulation!
+            </div>
+            <div class="callout callout-cns">
+              <strong>Riche-Cannieu Anastomosis:</strong> Deep Ulnar-to-Median motor crossover in palm (can produce an "all-ulnar hand").<br>
+              <strong>Cutaneous Branch Rules:</strong> Ulnar <strong>DUC</strong> arises ~5 cm proximal to wrist (spared in Guyon's Canal). Median <strong>Palmar Cutaneous</strong> arises ~5 cm proximal to wrist (spared in CTS).
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="card-title">Wallerian Degeneration &amp; EMG Timing Timeline</div>
+            <div class="table-wrap">
+              <table class="clinical-table">
+                <thead><tr><th>Time Post-Injury</th><th>Expected NCS / EMG Finding</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono"><strong>Day 0–3</strong></td><td>Reduced voluntary recruitment only; distal CMAP &amp; SNAP remain normal.</td></tr>
+                  <tr><td class="mono"><strong>Day 3–5</strong></td><td>Distal <strong>CMAP amplitude drops</strong> (motor Wallerian degeneration completes by day 7–9).</td></tr>
+                  <tr><td class="mono"><strong>Day 7–11</strong></td><td>Distal <strong>SNAP amplitude drops</strong> (sensory Wallerian degeneration completes).</td></tr>
+                  <tr><td class="mono"><strong>Day 14–21+</strong></td><td><strong>Fibrillations &amp; Positive Sharp Waves (PSWs)</strong> appear in limb muscles (optimal EMG window).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 5: CLINICAL TRAPS & WORKUP BUILDER                             -->
+    <!-- ===================================================================== -->
+    <section id="tab-m5" class="tab-panel">
+      <div class="stack">
+        <div class="card stack">
+          <div class="card-title">8 High-Yield Upper Extremity Residency Pitfalls (Click to Expand)</div>
+          <div id="m5-pitfalls" class="stack" style="gap:9px;"></div>
+        </div>
+
+        <div class="card stack">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div class="card-title">Interactive UE Phenotype Workup Checklist Builder</div>
+              <div class="card-sub">Select a clinical phenotype, customize orders, and copy the summary to your clipboard.</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="copyM5Workup()">📋 Copy Order Summary to Clipboard</button>
+          </div>
+          <div id="m5-pills" class="row-wrap"></div>
+          <div id="m5-grid" class="grid-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 6: RESIDENCY BOARD DRILL (12 VIGNETTES)                        -->
+    <!-- ===================================================================== -->
+    <section id="tab-m6" class="tab-panel">
+      <div class="stack" style="max-width:940px; margin:0 auto;">
+        <div class="card">
+          <div class="card-header" style="margin-bottom:10px;">
+            <div>
+              <div class="card-title">Residency Board Drill — 12 Upper Extremity Vignettes</div>
+              <div class="card-sub">Filter by category and test your bedside, MRI, and NCS/EMG localization skills.</div>
+            </div>
+            <div class="row-wrap">
+              <span class="badge badge-cns mono" id="q-score">Score: 0 / 0</span>
+              <span class="badge badge-pns mono" id="q-streak">Streak: 0 🔥</span>
+              <button class="btn btn-sm" onclick="restartQuiz()">↺ Reset Quiz</button>
+            </div>
+          </div>
+          <div id="m6-filters" class="row-wrap"></div>
+        </div>
+
+        <div id="quiz-box" class="card stack">
+          <div class="card-header" style="margin-bottom:0;">
+            <span class="badge badge-neutral mono" id="q-num">Case 1 of 12</span>
+            <span class="badge badge-purple" id="q-cat">Category</span>
+          </div>
+          <p id="q-stem" style="font-size:0.94rem; font-weight:500; line-height:1.6;"></p>
+          <div id="q-opts" class="stack" style="gap:9px;"></div>
+          <div id="q-fb" style="display:none;" class="stack"></div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button id="q-next" class="btn btn-primary" style="display:none;" onclick="nextQ()">Next Case →</button>
+          </div>
+        </div>
+
+        <div id="quiz-done" class="card" style="display:none; text-align:center; padding:36px;">
+          <div style="font-size:2.4rem; margin-bottom:8px;">🧠</div>
+          <h2 style="font-size:1.4rem; font-weight:800;">Upper Extremity Board Drill Complete!</h2>
+          <p id="q-final" style="color:var(--text-secondary); margin:10px 0 20px;"></p>
+          <button class="btn btn-primary" onclick="restartQuiz()">Restart Drill</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast">Copied to clipboard!</div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT ENGINE (100% VANILLA, ZERO DEPENDENCIES)                     -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL UI HELPERS
+    // =========================================================================
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeIcon').textContent = isDark ? '🌙' : '☀️';
+      document.getElementById('themeText').textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    }
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.getElementById('btn-' + id).classList.add('active');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // =========================================================================
+    // 2. MODULE 1: BEDSIDE LOCALIZER (15 UE PRESETS)
+    // =========================================================================
+    let m1Tempo = 'subacute';
+
+    const UE_PRESETS = [
+      { id:'hand_knob', name:'1. Cortical Hand Knob', motor:'pyramidal', reflex:'hyper', pain:'none', prop:'preserved', sgs:['sg-teno','sg-hoff'], tempo:'hyperacute' },
+      { id:'csm', name:'2. C5–C6 Myelopathy (CSM)', motor:'pyramidal', reflex:'inverted', pain:'c56', prop:'ipsi_cord', sgs:['sg-hoff','sg-lher'], tempo:'chronic' },
+      { id:'central_cord', name:'3. Central Cord Syndrome', motor:'man_barrel', reflex:'hyper', pain:'cape', prop:'preserved', sgs:['sg-hoff'], tempo:'acute' },
+      { id:'oppenheim', name:'4. Useless Hand (Oppenheim)', motor:'none', reflex:'hyper', pain:'none', prop:'pseudoathetosis', sgs:['sg-lher'], tempo:'subacute' },
+      { id:'c6_root', name:'5. C6 Radiculopathy', motor:'proximal', reflex:'abs_c56', pain:'c56', prop:'preserved', sgs:['sg-spur'], tempo:'acute' },
+      { id:'c7_root', name:'6. C7 Radiculopathy', motor:'wrist_drop', reflex:'abs_c7', pain:'c7', prop:'preserved', sgs:['sg-spur'], tempo:'acute' },
+      { id:'erb', name:'7. Upper Trunk (Erb)', motor:'proximal', reflex:'abs_c56', pain:'c56', prop:'preserved', sgs:[], tempo:'acute' },
+      { id:'pancoast', name:'8. Lower Trunk / Pancoast', motor:'intrinsic', reflex:'normal', pain:'c8t1', prop:'preserved', sgs:['sg-horn'], tempo:'subacute' },
+      { id:'pts', name:'9. Parsonage-Turner (PTS)', motor:'multifocal', reflex:'normal', pain:'shoulder_pain', prop:'preserved', sgs:['sg-wing','sg-ok'], tempo:'acute' },
+      { id:'spiral', name:'10. Radial (Spiral Groove)', motor:'wrist_drop', reflex:'abs_c56', pain:'c56', prop:'preserved', sgs:[], tempo:'acute' },
+      { id:'pin', name:'11. PIN Syndrome', motor:'finger_drop', reflex:'normal', pain:'none', prop:'preserved', sgs:[], tempo:'subacute' },
+      { id:'cts', name:'12. Carpal Tunnel (CTS)', motor:'intrinsic', reflex:'normal', pain:'cts', prop:'preserved', sgs:[], tempo:'chronic' },
+      { id:'ain', name:'13. AIN (Kiloh-Nevin)', motor:'multifocal', reflex:'normal', pain:'none', prop:'preserved', sgs:['sg-ok'], tempo:'acute' },
+      { id:'cubital', name:'14. Ulnar (Cubital Tunnel)', motor:'intrinsic', reflex:'normal', pain:'ulnar', prop:'preserved', sgs:['sg-from'], tempo:'chronic' },
+      { id:'hirayama', name:'15. Hirayama Disease', motor:'split_hand', reflex:'normal', pain:'none', prop:'preserved', sgs:['sg-cold'], tempo:'chronic' }
+    ];
+
+    const UE_DB = {
+      hand_knob: {
+        comp:'CNS • Precentral Gyrus (Hand Knob)', badge:'badge-cns',
+        primary:'Cortical Hand Knob Infarct ("Pseudo-Peripheral" Palsy)',
+        ruleout:'Mimics Ulnar or Radial neuropathy — ruled out by Preserved Tenodesis & acute DWI.',
+        p1:'Isolated contralateral distal finger/wrist weakness (medial knob = ulnar-like; lateral knob = radial-like).',
+        p2:'Minimal or absent sensory loss (or mild cortical sensory loss).',
+        p3:'Preserved joint position sense.',
+        trap:'PRESERVED TENODESIS EFFECT: Passive wrist flexion extends the paralyzed fingers, and passive wrist extension flexes them—proving a UMN cortical lesion rather than peripheral nerve palsy!',
+        ddx:{ hyperacute:['Cardioembolic / artery-to-artery MCA cortical infarct'], acute:['Small cortical stroke','Focal seizure / Todd paralysis'], subacute:['Cortical metastasis','Focal demyelination'], chronic:['Parasagittal/precentral meningioma'] },
+        mri:'URGENT MRI Brain with DWI/ADC (omega/epsilon precentral gyrus) + CTA Head/Neck.',
+        ncs:'Normal CMAPs, SNAPs, and MUAPs (reduced central activation).',
+        labs:'Code Stroke / Thrombolysis evaluation, ECG/telemetry (AFib), lipid panel, HbA1c.'
+      },
+      csm: {
+        comp:'CNS • Cervical Spinal Cord (C5–C6)', badge:'badge-cns',
+        primary:'Cervical Spondylotic Myelopathy (CSM)',
+        ruleout:'Distinguished from ALS by sensory signs/Lhermitte & MRI compression.',
+        p1:'Clumsy hands ("myelopathic hand"), Finger Escape Sign (5th digit drifts), pyramidal UMN weakness.',
+        p2:'C5–C6 dermatomal paresthesias ± Lhermitte\'s sign on neck flexion.',
+        p3:'Dorsal column vibration/proprioception loss in hands & feet.',
+        trap:'INVERTED RADIAL REFLEX: Tapping the brachioradialis tendon produces NO elbow flexion (C5–C6 LMN lesion at level) but triggers brisk finger flexion (C8 UMN hyperreflexia below level)!',
+        ddx:{ hyperacute:['Acute central disc herniation'], acute:['Traumatic cord contusion'], subacute:['CSM','MS / NMOSD'], chronic:['Cervical spondylotic myelopathy','OPLL','Intradural tumor'] },
+        mri:'MRI Cervical Spine w/ & w/o contrast ("Pancake-like" transverse band enhancement at max stenosis).',
+        ncs:'Normal SNAPs; ± C5–C6 segmental LMN denervation.',
+        labs:'B12/MMA (rule out coexisting SACD); neurosurgery/spine referral.'
+      },
+      central_cord: {
+        comp:'CNS • Central Cervical Cord', badge:'badge-red',
+        primary:'Cervical Central Cord Syndrome (Cruciate / Cape-Like)',
+        ruleout:'Rule out bilateral ACA-MCA watershed (Man-in-a-Barrel) if acute hypotension.',
+        p1:'Arms/hands markedly weaker than legs (medial cervical fibers of Lateral CST hit first).',
+        p2:'Suspended cape-like loss of pain & temperature (crossing Anterior White Commissure).',
+        p3:'Vibration and proprioception SPARED (dorsal columns intact).',
+        trap:'Because Lateral CST is somatotopically organized with CERVICAL fibers MEDIAL and LUMBAR/SACRAL fibers LATERAL, expanding central cord lesions hit the arms first while sparing the legs/sacrum.',
+        ddx:{ hyperacute:['Hyperextension injury in spondylosis','Cervical ASA infarct'], acute:['Traumatic central cord','Acute hematomyelia'], subacute:['NMOSD','Intramedullary ependymoma'], chronic:['Syringomyelia (Chiari I)','Intramedullary astrocytoma'] },
+        mri:'URGENT MRI Cervical Spine w/ & w/o contrast (assess syrinx, Chiari I, cord edema).',
+        ncs:'Normal SNAPs; reduced CMAPs/denervation at involved anterior horn levels.',
+        labs:'Check FVC/NIF if C3–C5 involved (phrenic nerve respiratory failure risk!).'
+      },
+      oppenheim: {
+        comp:'CNS • High Cervical Dorsal Column', badge:'badge-cns',
+        primary:'Useless Hand of Oppenheim (Cuneate Fasciculus Lesion)',
+        ruleout:'Distinguished from DRG ganglionopathy by NORMAL SNAPs & cervical MRI lesion.',
+        p1:'Normal 5/5 strength, yet hand is functionally useless when eyes are closed (severe pseudoathetosis).',
+        p2:'Pinprick and temperature intact.',
+        p3:'Profound ipsilateral loss of joint position sense, vibration, and stereognosis (Fasciculus Cuneatus).',
+        trap:'A patient with 5/5 strength who cannot button a shirt and shows writhing fingers (pseudoathetosis) has a high cervical (C2–C4) dorsal column lesion—classic for Multiple Sclerosis!',
+        ddx:{ hyperacute:['Posterior spinal artery infarct'], acute:['MS relapse (dorsolateral wedge)'], subacute:['Multiple Sclerosis','B12 / Copper deficiency'], chronic:['Extramedullary dorsal meningioma','Tabes dorsalis'] },
+        mri:'MRI Cervical Spine w/ contrast (high C2–C4 dorsolateral wedge lesion) + MRI Brain.',
+        ncs:'NORMAL UE SNAPs (preganglionic CNS lesion spares DRG!).',
+        labs:'B12, MMA, Copper; CSF Oligoclonal bands & IgG index.'
+      },
+      c6_root: {
+        comp:'PNS • C6 Nerve Root (Preganglionic)', badge:'badge-pns',
+        primary:'C6 Radiculopathy (C5–C6 Disc Herniation)',
+        ruleout:'Distinguished from Upper Trunk plexopathy by NORMAL LABC/D1 SNAPs & +Paraspinals.',
+        p1:'Weak biceps, brachioradialis, ECRL, and pronator teres; absent biceps/BR reflex.',
+        p2:'Radiating neck pain to lateral forearm and thumb/index finger; positive Spurling\'s sign.',
+        p3:'Preserved.',
+        trap:'C1–C7 roots exit ABOVE their numbered vertebra, so a C5–C6 disc compresses the C6 root. Unlike Upper Trunk plexopathy, the Superficial Radial & LABC SNAPs stay NORMAL.',
+        ddx:{ hyperacute:['Acute C5–C6 disc herniation'], acute:['C5–C6 disc protrusion','Herpes zoster radiculitis'], subacute:['Foraminal stenosis','Diabetic radiculopathy'], chronic:['Cervical spondylosis'] },
+        mri:'MRI Cervical Spine without contrast.',
+        ncs:'NORMAL LABC & Thumb (D1) SNAPs. EMG: denervation in Biceps, BR, PT, + C6 paraspinals.',
+        labs:'Conservative PT/NSAIDs unless progressive motor deficit or myelopathy.'
+      },
+      c7_root: {
+        comp:'PNS • C7 Nerve Root (Preganglionic)', badge:'badge-pns',
+        primary:'C7 Radiculopathy (C6–C7 Disc Herniation)',
+        ruleout:'Distinguished from Radial/Posterior Cord by weak Pronator Teres/FCR & NORMAL SNAPs.',
+        p1:'Weak Triceps, wrist extensors, AND Pronator Teres / FCR (median-innervated C7!); absent Triceps reflex.',
+        p2:'Radiating pain/numbness to middle finger (Digit 3); positive Spurling\'s sign.',
+        p3:'Preserved.',
+        trap:'Pronator Teres & FCR are the bedside/EMG tie-breakers: weakness in Triceps + Pronator Teres proves C7 Radiculopathy (not Radial nerve or Posterior Cord)!',
+        ddx:{ hyperacute:['Acute C6–C7 disc herniation'], acute:['C6–C7 disc protrusion (most common cervical radiculopathy)'], subacute:['Foraminal stenosis'], chronic:['Cervical spondylosis'] },
+        mri:'MRI Cervical Spine without contrast.',
+        ncs:'NORMAL Median D3 & Superficial Radial SNAPs. EMG: Triceps, PT, FCR, EDC + C7 paraspinals.',
+        labs:'None unless red flags (fever, malignancy).'
+      },
+      erb: {
+        comp:'PNS • Upper Trunk Brachial Plexus (C5–C6)', badge:'badge-pns',
+        primary:'Upper Trunk Plexopathy (Erb-Duchenne Palsy)',
+        ruleout:'Distinguished from C5–C6 root by REDUCED LABC/D1 SNAPs & SPARED Rhomboids/Serratus.',
+        p1:'Weak Deltoid, Supraspinatus/Infraspinatus, Biceps, Brachioradialis ("waiter\'s tip" posture); absent Biceps/BR reflex.',
+        p2:'Sensory loss over lateral shoulder, lateral forearm, and thumb.',
+        p3:'Preserved.',
+        trap:'Rhomboids (Dorsal Scapular) and Serratus Anterior (Long Thoracic) arise BEFORE the Upper Trunk—their sparing + reduced LABC SNAP proves Upper Trunk plexopathy!',
+        ddx:{ hyperacute:['Traction/burner injury','Obstetric/motorcycle trauma'], acute:['Parsonage-Turner syndrome','Post-op positioning'], subacute:['Radiation plexopathy (myokymia)'], chronic:['Schwannoma / Neurofibroma'] },
+        mri:'MRI Brachial Plexus with contrast.',
+        ncs:'REDUCED LABC & Superficial Radial (D1) SNAPs. NORMAL Cervical Paraspinals & Rhomboids.',
+        labs:'HbA1c, HEV serology if neuralgic amyotrophy.'
+      },
+      pancoast: {
+        comp:'PNS • Lower Trunk Brachial Plexus (C8–T1)', badge:'badge-red',
+        primary:'Lower Trunk Plexopathy / Pancoast Tumor / True nTOS',
+        ruleout:'Distinguished from Ulnar nerve by weak APB/EIP & REDUCED MABC SNAP.',
+        p1:'Weakness/atrophy of all intrinsic hand muscles (APB, FDI, ADM) + C8 forearm flexors/extensors (EIP, FPL).',
+        p2:'Severe medial forearm & 4th–5th digit pain/numbness ± ipsilateral Horner\'s syndrome (T1 sympathetics).',
+        p3:'Preserved.',
+        trap:'RED FLAG: C8–T1 pain + intrinsic hand atrophy + Horner\'s syndrome in a smoker = PANCOAST APICAL LUNG TUMOR until proven otherwise! MABC SNAP is the gold-standard drop.',
+        ddx:{ hyperacute:['Post-sternotomy / subclavian line hematoma'], acute:['Traumatic Klumpke palsy'], subacute:['Pancoast apical lung tumor','Metastatic breast/lymphoma'], chronic:['True Neurogenic TOS (Gilliatt-Sumner, cervical rib)','Radiation plexopathy'] },
+        mri:'URGENT CT Chest w/ contrast + MRI Brachial Plexus / Lung Apex.',
+        ncs:'REDUCED MABC & Ulnar D5/DUC SNAPs; low APB & ADM CMAPs. NORMAL cervical paraspinals.',
+        labs:'Urgent oncology/thoracic surgery workup; cervical spine X-ray if nTOS.'
+      },
+      pts: {
+        comp:'PNS • Patchy Brachial Plexus / Nerve Branches', badge:'badge-pns',
+        primary:'Parsonage-Turner Syndrome (Neuralgic Amyotrophy)',
+        ruleout:'Pain resolves just as profound patchy weakness begins.',
+        p1:'Patchy, multifocal severe LMN weakness (classically AIN + Long Thoracic + Supraspinatus/Infraspinatus).',
+        p2:'Excruciating nocturnal shoulder/arm pain for 1–2 weeks that subsides as paralysis appears.',
+        p3:'Preserved.',
+        trap:'PTS often targets individual nerve fascicles (like AIN causing OK-sign failure + Long Thoracic causing medial winged scapula). Always check Hepatitis E Virus (HEV) serology!',
+        ddx:{ hyperacute:['Acute shoulder dislocation'], acute:['Idiopathic Parsonage-Turner (post-viral/vaccine/surgery)','HEV-associated PTS'], subacute:['Hereditary Neuralgic Amyotrophy (SEPT9)'], chronic:['Multifocal motor neuropathy'] },
+        mri:'MRI Brachial Plexus / Nerve Ultrasound (hourglass-like fascicular constrictions).',
+        ncs:'Patchy axonal loss in AIN (FPL/PQ), Long Thoracic, Suprascapular; ± reduced LABC/MABC.',
+        labs:'Hepatitis E (HEV) IgM/PCR, HbA1c; early oral prednisone helps pain.'
+      },
+      spiral: {
+        comp:'PNS • Radial Nerve (Spiral Groove)', badge:'badge-pns',
+        primary:'Radial Neuropathy at the Spiral Groove ("Saturday Night Palsy")',
+        ruleout:'Spares Triceps (branches exit in axilla) & Deltoid (Axillary nerve).',
+        p1:'Complete Wrist Drop (ECRL) + Finger Drop (EDC) + weak Brachioradialis; TRICEPS 5/5 (spared!).',
+        p2:'Sensory loss over posterior forearm/dorsum of 1st web space.',
+        p3:'Preserved.',
+        trap:'Because the Triceps branches exit proximally in the axilla, a Spiral Groove lesion SPARES Triceps strength and the Triceps reflex while knocking out Brachioradialis, ECRL, and EDC.',
+        ddx:{ hyperacute:['Compression (arm over chair / honeymoon palsy)','Humeral shaft fracture'], acute:['Tourniquet palsy','Strenuous elbow exertion'], subacute:['HNPP (PMP22 deletion)'], chronic:['Schwannoma / Lipoma'] },
+        mri:'Neuromuscular ultrasound of radial nerve at spiral groove if non-recovering.',
+        ncs:'Conduction block across spiral groove; REDUCED Superficial Radial SNAP. Normal Triceps EMG.',
+        labs:'Cock-up wrist splint, PT; check PMP22 if recurrent.'
+      },
+      pin: {
+        comp:'PNS • Posterior Interosseous Nerve (Pure Motor)', badge:'badge-pns',
+        primary:'Posterior Interosseous Nerve (PIN) Syndrome',
+        ruleout:'Pure motor! Spares Triceps, Brachioradialis, ECRL, and ALL sensation.',
+        p1:'Finger Drop (EDC/EIP) with RADIAL DEVIATION on wrist extension (ECRL intact, ECU weak).',
+        p2:'COMPLETELY NORMAL sensation (Superficial Radial nerve branches before Arcade of Frohse).',
+        p3:'Preserved.',
+        trap:'Unlike Spiral Groove palsy, PIN Syndrome causes FINGER DROP without true wrist drop (wrist extends radially via spared ECRL) and has ZERO sensory loss!',
+        ddx:{ hyperacute:['Monteggia radial head fracture'], acute:['Parsonage-Turner'], subacute:['Entrapment at Arcade of Frohse (supinator)','Lipoma / Ganglion cyst'], chronic:['Rheumatoid elbow synovitis','MMN mimic'] },
+        mri:'MRI Elbow / Neuromuscular Ultrasound to exclude mass at Arcade of Frohse.',
+        ncs:'NORMAL Superficial Radial SNAP! Abnormal Radial CMAP to EIP; denervation in EDC/ECU/EIP (Normal BR & ECRL).',
+        labs:'Check Anti-GM1 if progressive multifocal motor neuropathy suspected.'
+      },
+      cts: {
+        comp:'PNS • Median Nerve at Wrist', badge:'badge-pns',
+        primary:'Carpal Tunnel Syndrome (CTS)',
+        ruleout:'Spares Palmar Cutaneous branch (palm) & proximal forearm muscles (PT, FPL).',
+        p1:'Late weakness/atrophy of APB (thenar eminence); spares FPL and Pronator Teres.',
+        p2:'Nocturnal paresthesias in palmar lateral 3.5 digits (thumb, index, middle, radial ring); PALM SPARED.',
+        p3:'Preserved.',
+        trap:'The Palmar Cutaneous branch of the median nerve travels OVER the transverse carpal ligament—numbness over the thenar palm pushes the lesion PROXIMAL to the wrist (e.g., Pronator syndrome)!',
+        ddx:{ hyperacute:['Acute wrist fracture/hematoma'], acute:['Pregnancy-related fluid retention'], subacute:['Hypothyroidism','Rheumatoid arthritis','Amyloidosis'], chronic:['Idiopathic mechanical entrapment','Diabetes'] },
+        mri:'Wrist ultrasound (median nerve cross-sectional area >10–12 mm²).',
+        ncs:'Prolonged Median sensory/motor distal latency across wrist; abnormal median-to-ulnar/radial comparison. Watch for Martin-Gruber!',
+        labs:'TSH, HbA1c; night wrist splinting or carpal tunnel release.'
+      },
+      ain: {
+        comp:'PNS • Anterior Interosseous Nerve (Pure Motor)', badge:'badge-pns',
+        primary:'Anterior Interosseous Nerve (AIN / Kiloh-Nevin) Syndrome',
+        ruleout:'Pure motor! Zero sensory loss.',
+        p1:'Inability to make a round "OK" sign (flat pinch) due to weak FPL (thumb IP) + FDP 2/3 (index DIP) + Pronator Quadratus.',
+        p2:'COMPLETELY NORMAL sensation.',
+        p3:'Preserved.',
+        trap:'AIN is a pure motor branch of the median nerve. Most idiopathic cases are actually focal variants of Parsonage-Turner Syndrome (neuralgic amyotrophy) with fascicular constrictions.',
+        ddx:{ hyperacute:['Supracondylar humeral fracture'], acute:['Parsonage-Turner Syndrome (most common!)'], subacute:['Fascicular torsion / constriction'], chronic:['Gantzer muscle entrapment'] },
+        mri:'High-resolution nerve ultrasound or MRI forearm.',
+        ncs:'NORMAL Median SNAPs & APB CMAP. Needle EMG: denervation restricted to FPL, FDP-2, and Pronator Quadratus.',
+        labs:'HEV serology if preceded by shoulder/arm pain.'
+      },
+      cubital: {
+        comp:'PNS • Ulnar Nerve at Elbow', badge:'badge-pns',
+        primary:'Ulnar Neuropathy at the Elbow (Cubital Tunnel)',
+        ruleout:'Distinguished from Guyon\'s Canal by weak FCU/FDP 4–5 & REDUCED DUC SNAP.',
+        p1:'Weak FDI, ADM, Froment\'s sign (+), Wartenberg\'s sign (+), PLUS weak FCU & FDP 4/5.',
+        p2:'Numbness in medial 1.5 digits AND dorsal medial hand (Dorsal Ulnar Cutaneous territory).',
+        p3:'Preserved.',
+        trap:'The Dorsal Ulnar Cutaneous (DUC) nerve branches 5 cm PROXIMAL to the wrist. Loss of sensation on the dorsal medial hand + weak FDP 4/5 rules OUT Guyon\'s Canal and localizes to the Elbow!',
+        ddx:{ hyperacute:['Acute elbow trauma / anesthesia positioning'], acute:['Habitual elbow leaning'], subacute:['Cubital tunnel entrapment'], chronic:['Tardy ulnar palsy (old elbow fracture)','HNPP'] },
+        mri:'Nerve ultrasound of ulnar nerve at cubital tunnel.',
+        ncs:'Focal slowing (>10 m/s drop) or conduction block across elbow; REDUCED Ulnar D5 & DUC SNAPs. Normal MABC SNAP & EIP EMG.',
+        labs:'Elbow pad / night extension splint; surgical transposition if axonal loss.'
+      },
+      hirayama: {
+        comp:'CNS • Cervical Anterior Horn (Dynamic)', badge:'badge-cns',
+        primary:'Hirayama Disease (Monomelic Amyotrophy)',
+        ruleout:'Benign self-limiting young-male mimic of ALS!',
+        p1:'Progressive asymmetric distal hand/forearm atrophy & weakness (C7–T1) with SPARED Brachioradialis ("oblique amyotrophy") & cold paresis.',
+        p2:'COMPLETELY NORMAL sensation.',
+        p3:'Preserved; normal reflexes (no UMN signs).',
+        trap:'NEUTRAL CERVICAL MRI IS OFTEN NORMAL! You MUST order a CERVICAL FLEXION MRI WITH CONTRAST to see anterior displacement of the posterior dural sac and crescentic epidural venous enhancement.',
+        ddx:{ hyperacute:['N/A'], acute:['N/A'], subacute:['Hirayama disease'], chronic:['Hirayama disease (stabilizes after 3–5 yrs)','ALS (must rule out UMN signs)','MMN'] },
+        mri:'CERVICAL FLEXION MRI WITH CONTRAST (anterior dural shift + crescentic venous plexus + asymmetric C7–T1 AHC flattening).',
+        ncs:'NORMAL UE SNAPs! Reduced Ulnar/Median CMAPs (Ulnar > Median); chronic denervation in C7–T1 sparing Brachioradialis.',
+        labs:'Cervical collar to prevent neck flexion (halts progression!).'
+      }
+    };
+
+    function renderM1Presets() {
+      document.getElementById('m1-presets').innerHTML = UE_PRESETS.map(p => `
+        <button class="btn btn-sm" onclick="applyM1Preset('${p.id}')">${p.name}</button>
+      `).join('');
+    }
+
+    function applyM1Preset(id) {
+      const p = UE_PRESETS.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('m1-motor').value = p.motor;
+      document.getElementById('m1-reflex').value = p.reflex;
+      document.getElementById('m1-pain').value = p.pain;
+      document.getElementById('m1-prop').value = p.prop;
+      document.querySelectorAll('#tab-m1 input[type="checkbox"]').forEach(c => c.checked = false);
+      p.sgs.forEach(s => { const el = document.getElementById(s); if (el) el.checked = true; });
+      m1Tempo = p.tempo;
+      syncM1Tempo();
+      runM1();
+    }
+
+    function resetM1() {
+      document.getElementById('m1-motor').value = 'none';
+      document.getElementById('m1-reflex').value = 'normal';
+      document.getElementById('m1-pain').value = 'none';
+      document.getElementById('m1-prop').value = 'preserved';
+      document.querySelectorAll('#tab-m1 input[type="checkbox"]').forEach(c => c.checked = false);
+      m1Tempo = 'subacute';
+      syncM1Tempo();
+      runM1();
+    }
+
+    function setM1Tempo(t) { m1Tempo = t; syncM1Tempo(); runM1(); }
+    function syncM1Tempo() {
+      const list = ['hyperacute','acute','subacute','chronic'];
+      document.querySelectorAll('#m1-tempo-group .seg-btn').forEach((b, i) => b.classList.toggle('active', list[i] === m1Tempo));
+    }
+
+    function runM1() {
+      const motor = document.getElementById('m1-motor').value;
+      const reflex = document.getElementById('m1-reflex').value;
+      const pain = document.getElementById('m1-pain').value;
+      const prop = document.getElementById('m1-prop').value;
+      const horn = document.getElementById('sg-horn').checked;
+      const teno = document.getElementById('sg-teno').checked;
+      const cold = document.getElementById('sg-cold').checked;
+      const wing = document.getElementById('sg-wing').checked;
+      const ok = document.getElementById('sg-ok').checked;
+      const from = document.getElementById('sg-from').checked;
+      const hoff = document.getElementById('sg-hoff').checked;
+
+      // Conditional Red Flag Emergency Banner
+      const em = document.getElementById('m1-emerg');
+      const et = document.getElementById('m1-emerg-title');
+      const ex = document.getElementById('m1-emerg-text');
+
+      if (m1Tempo === 'hyperacute' && (teno || motor === 'pyramidal')) {
+        em.classList.add('show');
+        et.textContent = '🚨 CODE STROKE: CORTICAL HAND KNOB THROMBOLYSIS WINDOW';
+        ex.textContent = 'Hyperacute distal hand palsy with preserved tenodesis mimics peripheral nerve injury! Activate Code Stroke, obtain urgent CT/CTA + MRI DWI, and evaluate for IV thrombolysis.';
+      } else if (horn && (pain === 'c8t1' || motor === 'intrinsic')) {
+        em.classList.add('show');
+        et.textContent = '🚨 ONCOLOGIC RED FLAG: PANCOAST APICAL LUNG TUMOR';
+        ex.textContent = 'Horner\'s syndrome + C8–T1 medial arm pain/hand wasting demands urgent CT Chest w/ contrast and MRI Brachial Plexus/Lung Apex.';
+      } else if ((motor === 'man_barrel' || pain === 'cape' || reflex === 'inverted') && (m1Tempo === 'hyperacute' || m1Tempo === 'acute')) {
+        em.classList.add('show');
+        et.textContent = '🚨 ACUTE CERVICAL CORD COMPRESSION & PHRENIC (C3–C5) RISK';
+        ex.textContent = 'Urgent MRI Cervical Spine + Neurosurgical evaluation. Monitor FVC/NIF closely for C3–C5 diaphragmatic respiratory failure!';
+      } else if (reflex === 'global_abs' && m1Tempo === 'acute') {
+        em.classList.add('show');
+        et.textContent = '🚨 ACUTE GBS / POLYRADICULONEUROPATHY ALERT';
+        ex.textContent = 'Monitor FVC/NIF serially (intubate if FVC <20 mL/kg or NIF >-30 cmH2O), check CSF, and initiate IVIG or PLEX.';
+      } else {
+        em.classList.remove('show');
+      }
+
+      // Score against all 15 UE presets
+      let bestKey = 'hand_knob', bestScore = -1;
+      UE_PRESETS.forEach(p => {
+        let s = 0;
+        if (p.motor === motor) s += 30;
+        if (p.reflex === reflex) s += 25;
+        if (p.pain === pain) s += 30;
+        if (p.prop === prop) s += 25;
+        if (p.tempo === m1Tempo) s += 10;
+        if (p.id === 'hand_knob' && teno) s += 45;
+        if (p.id === 'pancoast' && horn) s += 45;
+        if (p.id === 'hirayama' && cold) s += 45;
+        if (p.id === 'pts' && wing) s += 35;
+        if (p.id === 'ain' && ok && !wing) s += 35;
+        if (p.id === 'cubital' && from) s += 35;
+        if (p.id === 'csm' && hoff && reflex === 'inverted') s += 35;
+        if (s > bestScore) { bestScore = s; bestKey = p.id; }
+      });
+
+      const conf = Math.min(99, Math.max(48, Math.round((bestScore / 130) * 100)));
+      const d = UE_DB[bestKey];
+
+      const compEl = document.getElementById('m1-out-comp');
+      compEl.className = 'badge ' + d.badge;
+      compEl.textContent = d.comp;
+      document.getElementById('m1-out-conf').textContent = `Confidence: ${conf}%`;
+      document.getElementById('m1-out-primary').textContent = d.primary;
+      document.getElementById('m1-out-ruleout').textContent = d.ruleout;
+      document.getElementById('m1-p1').textContent = d.p1;
+      document.getElementById('m1-p2').textContent = d.p2;
+      document.getElementById('m1-p3').textContent = d.p3;
+      document.getElementById('m1-trap').textContent = d.trap;
+
+      const tNames = { hyperacute:'Hyperacute (Min–Hrs)', acute:'Acute (Days)', subacute:'Subacute (Weeks)', chronic:'Chronic (Mos–Yrs)' };
+      document.getElementById('m1-tempo-badge').textContent = tNames[m1Tempo];
+      const list = d.ddx[m1Tempo] || d.ddx.subacute;
+      document.getElementById('m1-ddx').innerHTML = list.map(i => `<li>${i}</li>`).join('');
+      document.getElementById('m1-mri').textContent = d.mri;
+      document.getElementById('m1-ncs').textContent = d.ncs;
+      document.getElementById('m1-labs').textContent = d.labs;
+    }
+
+    // =========================================================================
+    // 3. MODULE 2: CERVICAL CORD, HAND KNOB & BRACHIAL PLEXUS ATLAS
+    // =========================================================================
+    function setM2Tab(t) {
+      document.getElementById('m2-btn-a').classList.toggle('active', t === 'a');
+      document.getElementById('m2-btn-b').classList.toggle('active', t === 'b');
+      document.getElementById('m2-panel-a').style.display = t === 'a' ? 'flex' : 'none';
+      document.getElementById('m2-panel-b').style.display = t === 'b' ? 'flex' : 'none';
+    }
+
+    function toggleHandKnob() {
+      const box = document.getElementById('hand-knob-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    const UE_MRI_OVERLAYS = [
+      { id:'ov-syrinx', name:'1. Syringomyelia / Central Cord', etio:'Chiari I, Trauma, Ependymoma', desc:'Central cavity expanding into Anterior White Commissure (cape-like pain/temp loss) & medial CST (UE > LE weakness).', pearl:'Superficial lateral sacral STT fibers are spared (sacral sparing).' },
+      { id:'ov-hirayama', name:'2. Hirayama (Flexion MRI)', etio:'Dynamic Cervical Dural Shift', desc:'Anterior shift of posterior dural sac on NECK FLEXION with crescentic epidural venous enhancement & asymmetric C7–T1 anterior horn flattening.', pearl:'Neutral MRI is often normal—always order Cervical Flexion MRI w/ contrast!' },
+      { id:'ov-pancake', name:'3. CSM "Pancake" Band', etio:'Cervical Spondylotic Myelopathy', desc:'Transverse band-like enhancement just below maximal spondylotic stenosis.', pearl:'Frequently misdiagnosed as transverse myelitis; persists months post-decompression.' },
+      { id:'ov-ms', name:'4. MS Dorsolateral Wedge', etio:'Multiple Sclerosis (Cuneatus)', desc:'Short-segment (<3 vert), peripheral dorsolateral T2 wedge hitting Fasciculus Cuneatus.', pearl:'Causes "Useless Hand of Oppenheim" (pseudoathetosis with 5/5 strength & normal SNAPs).' },
+      { id:'ov-snake', name:'5. Snake / Owl\'s Eyes', etio:'ALS, ASA Infarct, Hirayama, Polio', desc:'Bilateral symmetric T2 hyperintensity strictly in the anterior horn cells.', pearl:'Hyperacute + DWI+ = Cervical ASA infarct; chronic painless = ALS/spondylosis.' },
+      { id:'ov-sacd', name:'6. Inverted-V (SACD)', etio:'B12, Copper, N₂O, Methotrexate', desc:'Symmetric T2 hyperintensity confined to the dorsal columns (Gracilis + Cuneatus).', pearl:'Check MMA, Homocysteine, and Copper even if serum B12 is borderline-normal.' },
+      { id:'ov-nmosd', name:'7. NMOSD LETM + Bright Spotty', etio:'AQP4-IgG NMOSD', desc:'Longitudinally extensive (≥3 segments) central gray T2 lesion with bright spotty lesions (>CSF signal).', pearl:'Associated with area postrema syndrome (intractable hiccups/vomiting) & painful tonic spasms.' }
+    ];
+
+    const UE_TRACTS = {
+      cuneatus: { name:'Fasciculus Cuneatus (Lateral Dorsal Column)', somato:'Upper Extremity (T6 and above)', desc:'Ipsilateral UE proprioception, vibration, stereognosis. Lesion causes Useless Hand of Oppenheim (pseudoathetosis) with NORMAL SNAPs.' },
+      gracilis: { name:'Fasciculus Gracilis (Medial Dorsal Column)', somato:'Lower Extremity (Sacral/Lumbar)', desc:'Ipsilateral LE proprioception & vibration.' },
+      cst: { name:'Lateral Corticospinal Tract', somato:'MEDIAL = Cervical (UE) | MIDDLE = Thoracic | LATERAL = Lumbar/Sacral', desc:'Medial lamination of cervical fibers explains why Central Cord Syndrome causes UE >> LE weakness!' },
+      stt: { name:'Lateral Spinothalamic Tract', somato:'MEDIAL = Cervical | LATERAL = Sacral', desc:'Decussates 1–2 levels above entry via AWC; carries contralateral pain & temperature.' },
+      ahc: { name:'Anterior Horn Cells (Cervical Enlargement)', somato:'MEDIAL = Axial | LATERAL = Distal Hand', desc:'Segmental LMN cell bodies. Lesion causes ipsilateral LMN weakness, atrophy, fasciculations, areflexia.' },
+      awc: { name:'Anterior White Commissure', somato:'Crossing Pain/Temp Fibers', desc:'Syringomyelia interrupts crossing fibers here, producing bilateral suspended cape-like pain/temp loss.' }
+    };
+
+    function initM2Cord() {
+      document.getElementById('m2-mri-bar').innerHTML = UE_MRI_OVERLAYS.map(m => `
+        <button class="btn btn-sm" id="mb-${m.id}" onclick="selectM2Mri('${m.id}')">${m.name}</button>
+      `).join('');
+      selectM2Mri('ov-hirayama');
+    }
+
+    function clearM2Cord() {
+      document.querySelectorAll('.mri-overlay').forEach(e => e.classList.remove('active'));
+      document.querySelectorAll('.tract-el').forEach(e => e.classList.remove('tract-inspected'));
+    }
+
+    function selectM2Mri(id) {
+      clearM2Cord();
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('#m2-mri-bar .btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('mb-' + id).classList.add('active');
+      const m = UE_MRI_OVERLAYS.find(x => x.id === id);
+      document.getElementById('m2-cord-badge').textContent = 'Axial MRI Pattern';
+      document.getElementById('m2-cord-detail').innerHTML = `
+        <div><span class="badge badge-purple">Axial MRI Sign</span><h3 style="margin-top:8px;font-size:1.15rem;font-weight:800;">${m.name}</h3></div>
+        <div class="callout callout-purple"><strong>Etiologies:</strong> ${m.etio}</div>
+        <div class="callout callout-cns"><strong>Imaging Signature:</strong> ${m.desc}</div>
+        <div class="callout callout-amber"><strong>💡 Board Pearl:</strong> ${m.pearl}</div>
+      `;
+    }
+
+    function inspectUeTract(key) {
+      clearM2Cord();
+      document.querySelectorAll(`[data-tr="${key}"]`).forEach(e => e.classList.add('tract-inspected'));
+      const t = UE_TRACTS[key];
+      document.getElementById('m2-cord-badge').textContent = 'Tract Inspector';
+      document.getElementById('m2-cord-detail').innerHTML = `
+        <div><span class="badge badge-cns">Cervical Cord Tract</span><h3 style="margin-top:8px;font-size:1.15rem;font-weight:800;">${t.name}</h3></div>
+        <div class="callout callout-purple"><strong>Somatotopy:</strong> ${t.somato}</div>
+        <div class="callout callout-cns"><strong>Clinical Deficit:</strong> ${t.desc}</div>
+      `;
+    }
+
+    const PLEX_DATA = {
+      c5: { title:'C5 Nerve Root', muscles:'Deltoid, Supraspinatus/Infraspinatus, Rhomboids, Biceps', sens:'Lateral shoulder/upper arm', ref:'Biceps (C5–C6)', snap:'NORMAL (Preganglionic)', syn:'C4–C5 disc herniation; weak shoulder abduction + Rhomboids.' },
+      c6: { title:'C6 Nerve Root', muscles:'Biceps, Brachioradialis, ECRL, Pronator Teres', sens:'Lateral forearm & thumb (D1)', ref:'Biceps & BR', snap:'NORMAL (LABC/D1 spared)', syn:'C5–C6 disc herniation; radiates to thumb.' },
+      c7: { title:'C7 Nerve Root', muscles:'Triceps, EDC, FCR, Pronator Teres', sens:'Middle finger (D3)', ref:'Triceps', snap:'NORMAL (D3 spared)', syn:'C6–C7 disc herniation (most common); weak Triceps + Pronator Teres.' },
+      c8: { title:'C8 Nerve Root', muscles:'FDI, ADM, FDP 4/5, EIP, FPL', sens:'Medial forearm & 4th–5th digits', ref:'Finger flexors', snap:'NORMAL (Ulnar D5/DUC spared)', syn:'C7–T1 disc herniation; mimics ulnar nerve but hits EIP & spares SNAPs.' },
+      t1: { title:'T1 Nerve Root', muscles:'APB (Thenar), FDI, ADM', sens:'Medial elbow/upper arm', ref:'None', snap:'NORMAL (MABC spared)', syn:'T1–T2 disc; selective APB wasting ± Horner\'s syndrome.' },
+      upper: { title:'Upper Trunk (C5–C6)', muscles:'Deltoid, Supra/Infraspinatus, Biceps, BR (Spares Rhomboids/Serratus!)', sens:'Lateral shoulder, lateral forearm, thumb', ref:'Absent Biceps & BR', snap:'REDUCED LABC & Superficial Radial (D1)', syn:'Erb-Duchenne palsy ("waiter\'s tip"), burner/stinger, Parsonage-Turner.' },
+      middle: { title:'Middle Trunk (C7)', muscles:'Triceps, EDC, FCR, Pronator Teres', sens:'Middle finger (D3)', ref:'Absent Triceps', snap:'REDUCED Median D3 SNAP', syn:'Rarely isolated; mimics C7 radiculopathy but drops D3 SNAP & spares paraspinals.' },
+      lower: { title:'Lower Trunk (C8–T1)', muscles:'All hand intrinsics (APB, FDI, ADM) + EIP, FPL, FDP 4/5', sens:'Medial forearm (MABC) & 4th–5th digits', ref:'Normal', snap:'REDUCED MABC & Ulnar D5/DUC SNAPs', syn:'Pancoast tumor (+Horner), True nTOS (Gilliatt-Sumner: APB > ADM), Klumpke palsy.' },
+      lat: { title:'Lateral Cord (C5–C7)', muscles:'Biceps (Musculocutaneous) + Pronator Teres/FCR (Median); spares hand intrinsics!', sens:'Lateral forearm (LABC) & lateral 3.5 digits', ref:'Absent Biceps', snap:'REDUCED LABC & Median D1–D3', syn:'Shoulder dislocation / infraclavicular trauma.' },
+      post: { title:'Posterior Cord (C5–T1)', muscles:'Deltoid (Axillary) + Triceps, BR, ECRL, EDC (Radial)', sens:'Lateral shoulder + posterior arm/1st web space', ref:'Absent Triceps & BR', snap:'REDUCED Superficial Radial SNAP', syn:'Crutch palsy / humeral dislocation; Radial + Deltoid weakness (spares Pronator Teres).' },
+      med: { title:'Medial Cord (C8–T1)', muscles:'All Ulnar muscles + Median C8–T1 (APB, FPL); spares Radial C8 (EIP)!', sens:'Medial forearm (MABC) & medial 1.5 digits', ref:'Normal', snap:'REDUCED MABC & Ulnar D5/DUC', syn:'Like Lower Trunk, EXCEPT spares C8 Radial muscles (EIP, EDC)!' },
+      mc: { title:'Musculocutaneous Nerve', muscles:'Biceps, Brachialis, Coracobrachialis', sens:'Lateral forearm (LABC)', ref:'Absent Biceps', snap:'REDUCED LABC SNAP', syn:'Weak elbow flexion (supinated) + lateral forearm numbness; spares BR & Deltoid.' },
+      ax: { title:'Axillary Nerve (C5–C6)', muscles:'Deltoid, Teres Minor', sens:'Lateral shoulder ("Regimental Badge")', ref:'Normal', snap:'None routine', syn:'Anterior shoulder dislocation or surgical neck fracture of humerus.' },
+      rad: { title:'Radial Nerve (C5–T1)', muscles:'Triceps (axilla), BR & ECRL (spiral groove), EDC/ECU/EIP (PIN)', sens:'1st dorsal web space (Superficial Radial)', ref:'Triceps / BR', snap:'REDUCED Sup. Radial (Normal in PIN!)', syn:'Spiral groove (Saturday Night Palsy) vs. PIN (finger drop, no sensory loss).' },
+      medn: { title:'Median Nerve (C6–T1)', muscles:'PT, FCR, FDS, FPL/PQ (AIN), APB (wrist)', sens:'Palmar lateral 3.5 digits (palm spared in CTS)', ref:'Normal', snap:'REDUCED Median D2/D3 (Normal in AIN!)', syn:'Carpal Tunnel Syndrome vs. AIN (Kiloh-Nevin OK-sign failure).' },
+      uln: { title:'Ulnar Nerve (C8–T1)', muscles:'FCU, FDP 4/5, FDI, ADM, Adductor Pollicis', sens:'Medial 1.5 digits + Dorsal Ulnar Hand (spared in Guyon)', ref:'Normal', snap:'REDUCED Ulnar D5 & DUC (DUC spared in Guyon)', syn:'Cubital Tunnel (elbow) vs. Guyon\'s Canal (wrist).' },
+      pre: { title:'Pre-Plexus: Dorsal Scapular & Long Thoracic', muscles:'Rhomboids (C5) & Serratus Anterior (C5–C7)', sens:'None (Pure Motor)', ref:'Normal', snap:'N/A', syn:'Medial winged scapula (Long Thoracic). Abnormal EMG here rules OUT Upper Trunk plexopathy!' },
+      mabc: { title:'Key Branches: Suprascapular & MABC', muscles:'Supraspinatus/Infraspinatus (Upper Trunk); MABC is pure sensory (T1/Lower Trunk)', sens:'MABC = Medial forearm', ref:'Normal', snap:'MABC SNAP is gold standard for Lower Trunk/nTOS', syn:'Suprascapular palsy in PTS/volleyball; MABC drop separates Lower Trunk from Ulnar nerve.' }
+    };
+
+    function selectPlex(id) {
+      document.querySelectorAll('.plex-el rect').forEach(r => r.classList.remove('plex-active'));
+      const el = document.querySelector(`#pl-${id} rect`);
+      if (el) el.classList.add('plex-active');
+      const d = PLEX_DATA[id];
+      document.getElementById('m2-plex-detail').innerHTML = `
+        <div><span class="badge badge-pns">Brachial Plexus Inspector</span><h3 style="margin-top:8px;font-size:1.15rem;font-weight:800;">${d.title}</h3></div>
+        <div class="callout callout-cns"><strong>Key Muscles:</strong> ${d.muscles}</div>
+        <div class="callout callout-pns"><strong>Sensory &amp; Reflex:</strong> ${d.sens} | Reflex: <span class="mono">${d.ref}</span></div>
+        <div class="callout callout-purple"><strong>SNAP Law:</strong> <span class="mono">${d.snap}</span></div>
+        <div class="callout callout-amber"><strong>Classic Syndrome:</strong> ${d.syn}</div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. MODULE 3: PNS MASTER DISCRIMINATORS
+    // =========================================================================
+    function setM3Sub(n) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('m3-b' + i).classList.toggle('active', i === n);
+        document.getElementById('m3-s' + i).style.display = i === n ? 'flex' : 'none';
+      }
+    }
+
+    function runWristDrop() {
+      const ecrl = document.getElementById('wd-ecrl').checked;
+      const br = document.getElementById('wd-br').checked;
+      const tri = document.getElementById('wd-tri').checked;
+      const delt = document.getElementById('wd-delt').checked;
+      const pt = document.getElementById('wd-pt').checked;
+      const sr = document.getElementById('wd-sr').checked;
+      const teno = document.getElementById('wd-teno').checked;
+
+      let node = 'spiral', msg = '';
+      if (teno) {
+        node = 'ctx'; msg = '<strong>Cortical Hand Knob Infarct:</strong> Preserved tenodesis + UMN signs with acute finger/wrist drop = Precentral Gyrus stroke!';
+      } else if (pt) {
+        node = 'c7'; msg = '<strong>C7 Radiculopathy:</strong> Weakness in Pronator Teres / FCR (median C7) + Triceps rules out Radial nerve/Posterior Cord; Superficial Radial SNAP stays NORMAL.';
+      } else if (delt) {
+        node = 'post'; msg = '<strong>Posterior Cord Plexopathy:</strong> Radial deficits + Deltoid (Axillary nerve) weakness localizes to the Posterior Cord.';
+      } else if (tri) {
+        node = 'axilla'; msg = '<strong>Radial Nerve at Axilla:</strong> Triceps weakness + wrist/finger drop + spared Deltoid/PT localizes to the axilla (e.g., crutch palsy).';
+      } else if (!ecrl && !br && !sr) {
+        node = 'pin'; msg = '<strong>Posterior Interosseous Nerve (PIN) Syndrome:</strong> Pure motor finger drop with radial deviation on wrist extension (ECRL/BR/sensation completely spared).';
+      } else {
+        node = 'spiral'; msg = '<strong>Radial Nerve at Spiral Groove (Saturday Night Palsy):</strong> Wrist + finger drop + weak Brachioradialis + ↓ Superficial Radial sensation, with SPARED Triceps.';
+      }
+      ['pin','spiral','axilla','post','c7','ctx'].forEach(k => document.getElementById('wd-' + k).classList.toggle('active', k === node));
+      document.getElementById('wd-out').innerHTML = msg;
+    }
+
+    function runIntrinsic() {
+      const apb = document.getElementById('ih-apb').checked;
+      const fdi = document.getElementById('ih-fdi').checked;
+      const adm = document.getElementById('ih-adm').checked;
+      const fdp = document.getElementById('ih-fdp').checked;
+      const eip = document.getElementById('ih-eip').checked;
+      const duc = document.getElementById('ih-duc').checked;
+      const mabc = document.getElementById('ih-mabc').checked;
+      const horn = document.getElementById('ih-horn').checked;
+      const cold = document.getElementById('ih-cold').checked;
+
+      let node = 'cubital', msg = '';
+      if (cold) {
+        node = 'hira'; msg = '<strong>Hirayama Disease:</strong> Asymmetric distal C7–T1 hand/forearm atrophy with cold paresis & spared Brachioradialis. Order Cervical Flexion MRI w/ contrast!';
+      } else if (apb && fdi && !adm && !duc && !mabc) {
+        node = 'als'; msg = '<strong>ALS (Split-Hand Pattern):</strong> Selective severe APB + FDI wasting with relative sparing of ADM (Split-Hand Index < 5.2) and intact sensation.';
+      } else if (mabc || horn) {
+        node = 'ntos'; msg = '<strong>Lower Trunk Plexopathy / Pancoast / True nTOS:</strong> Reduced MABC SNAP or Horner\'s syndrome pushes the lesion to the Lower Trunk (Gilliatt-Sumner = APB > ADM).';
+      } else if (eip) {
+        node = 'c8t1'; msg = '<strong>C8–T1 Radiculopathy:</strong> Weak EIP (C8 Radial) + hand intrinsics with NORMAL MABC/DUC SNAPs proves a preganglionic C8–T1 root lesion.';
+      } else if (apb && !fdi && !adm && !duc) {
+        node = 'cts'; msg = '<strong>Carpal Tunnel Syndrome (CTS):</strong> Isolated APB weakness with palmar lateral 3.5 digit numbness (spares palm & ulnar muscles).';
+      } else if (fdp || duc) {
+        node = 'cubital'; msg = '<strong>Ulnar Neuropathy at Cubital Tunnel (Elbow):</strong> Weak FDP 4/5 & FCU and/or reduced Dorsal Ulnar Cutaneous (DUC) sensation proves a lesion proximal to the wrist.';
+      } else {
+        node = 'guyon'; msg = '<strong>Ulnar Neuropathy at Guyon\'s Canal (Wrist):</strong> Weak FDI/ADM with SPARED FDP 4/5, FCU, and Dorsal Ulnar Cutaneous (DUC) sensation.';
+      }
+      ['guyon','cubital','cts','ntos','c8t1','als','hira'].forEach(k => document.getElementById('ih-' + k).classList.toggle('active', k === node));
+      document.getElementById('ih-out').innerHTML = msg;
+    }
+
+    const C_ROOTS = [
+      { id:'C5', disc:'C4–C5 Disc', muscles:'Deltoid, Supraspinatus/Infraspinatus, Rhomboids, Biceps', sens:'Lateral shoulder/upper arm', ref:'Biceps (C5–C6)', tie:'Rhomboids (pre-plexus) separate C5 root from Upper Trunk.' },
+      { id:'C6', disc:'C5–C6 Disc', muscles:'Biceps, Brachioradialis, ECRL, Pronator Teres', sens:'Lateral forearm & thumb', ref:'Biceps & Brachioradialis', tie:'Normal LABC & D1 SNAPs separate C6 root from Upper Trunk.' },
+      { id:'C7', disc:'C6–C7 Disc', muscles:'Triceps, EDC, FCR, Pronator Teres', sens:'Middle finger (D3)', ref:'Triceps', tie:'Weak Pronator Teres/FCR separates C7 root from Radial/Posterior Cord.' },
+      { id:'C8', disc:'C7–T1 Disc', muscles:'FDI, ADM, FDP 4/5, EIP, FPL', sens:'Medial forearm & 4th–5th digits', ref:'Finger flexors', tie:'Weak EIP + Normal DUC/MABC SNAPs separate C8 root from Ulnar/Lower Trunk.' },
+      { id:'T1', disc:'T1–T2 Disc', muscles:'APB (Thenar), FDI, ADM', sens:'Medial elbow/upper arm', ref:'None', tie:'Normal MABC SNAP separates T1 root from Lower Trunk/nTOS.' }
+    ];
+
+    function initM3Roots() {
+      document.getElementById('m3-root-pills').innerHTML = C_ROOTS.map(r => `
+        <button class="btn btn-sm mono" id="cr-${r.id}" onclick="selectCRoot('${r.id}')">${r.id}</button>
+      `).join('');
+      selectCRoot('C7');
+    }
+
+    function selectCRoot(id) {
+      const r = C_ROOTS.find(x => x.id === id);
+      document.querySelectorAll('#m3-root-pills .btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('cr-' + id).classList.add('active');
+      document.getElementById('m3-root-detail').innerHTML = `
+        <div><strong>Compressed By:</strong> <span class="badge badge-amber">${r.disc}</span></div>
+        <div><strong>Key Muscles:</strong> ${r.muscles}</div>
+        <div><strong>Dermatome:</strong> ${r.sens}</div>
+        <div><strong>Reflex:</strong> <span class="mono">${r.ref}</span></div>
+        <div><strong>Tie-Breaker:</strong> ${r.tie}</div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. MODULE 4: UE NCS / EMG DECODER (9 SITES)
+    // =========================================================================
+    const M4_SITES = [
+      { id:'ctx', l:'Cortex', s:'Hand Knob', snap:'NORMAL', cmap:'NORMAL', psp:'NORMAL', tie:'Reduced central activation; normal MUAPs.' },
+      { id:'cord', l:'Cervical Cord', s:'Preganglionic', snap:'NORMAL', cmap:'NORMAL (↓ if AHC)', psp:'NORMAL', tie:'Normal SNAPs even in Useless Hand of Oppenheim!' },
+      { id:'ahc', l:'Anterior Horn', s:'ALS / Hirayama', snap:'NORMAL', cmap:'REDUCED', psp:'ABNORMAL', tie:'Split-Hand Index < 5.2 (ALS); Spared BR (Hirayama).' },
+      { id:'root', l:'C5–T1 Root', s:'Preganglionic', snap:'NORMAL (Law!)', cmap:'Normal or ↓', psp:'ABNORMAL', tie:'Normal LABC/D1/D3/D5/MABC SNAPs + Paraspinal fibs.' },
+      { id:'drg', l:'DRG', s:'Ganglionopathy', snap:'DIFFUSELY ABSENT', cmap:'NORMAL', psp:'NORMAL', tie:'Asymmetric non-length-dependent SNAP loss (Anti-Hu/Sjögren).' },
+      { id:'plex', l:'Brachial Plexus', s:'Postganglionic', snap:'REDUCED / ABSENT', cmap:'REDUCED', psp:'NORMAL (Law!)', tie:'Upper=↓LABC/D1; Middle=↓D3; Lower=↓MABC/D5/DUC.' },
+      { id:'nerve', l:'Periph. Nerve', s:'Postganglionic', snap:'REDUCED (Nl in PIN/AIN)', cmap:'REDUCED / Block', psp:'NORMAL', tie:'Conduction block (Spiral Groove/Cubital/MMN); watch Martin-Gruber!' },
+      { id:'nmj', l:'NMJ', s:'MG / LEMS', snap:'NORMAL', cmap:'Nl (MG) / ↓ (LEMS)', psp:'NORMAL', tie:'MG: >10% decrement at 3 Hz; LEMS: >100% increment post-exercise.' },
+      { id:'musc', l:'Muscle', s:'Myopathy', snap:'NORMAL', cmap:'Normal or ↓', psp:'Normal/Myopathic', tie:'Small, short polyphasic MUAPs with EARLY recruitment.' }
+    ];
+
+    function initM4() {
+      document.getElementById('m4-snap-nodes').innerHTML = M4_SITES.map(s => `
+        <div class="pathway-node" id="m4n-${s.id}" onclick="selectM4Site('${s.id}')">
+          <div class="node-title">${s.l}</div><div class="node-sub">${s.s}</div>
+        </div>
+      `).join('');
+      selectM4Site('plex');
+    }
+
+    function selectM4Site(id) {
+      const s = M4_SITES.find(x => x.id === id);
+      document.querySelectorAll('#m4-snap-nodes .pathway-node').forEach(n => n.classList.remove('active'));
+      document.getElementById('m4n-' + id).classList.add('active');
+      document.getElementById('m4-snap-detail').innerHTML = `
+        <div class="callout callout-pns"><strong>SNAP (Sensory):</strong><div class="mono" style="margin-top:4px;font-weight:700;">${s.snap}</div></div>
+        <div class="callout callout-cns"><strong>CMAP &amp; Paraspinals:</strong><div class="mono" style="margin-top:4px;">CMAP: ${s.cmap}<br>Paraspinals: ${s.psp}</div></div>
+        <div class="callout callout-amber"><strong>High-Yield Tie-Breaker:</strong><div style="margin-top:4px;">${s.tie}</div></div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. MODULE 5: 8 PITFALLS & WORKUP BUILDER
+    // =========================================================================
+    const M5_PITFALLS = [
+      { t:'1. Cortical Hand Knob "Pseudo-Peripheral" Palsy', b:'A tiny embolic stroke in the precentral gyrus "omega/epsilon" hand knob mimics isolated ulnar or radial palsy. <strong>Bedside Key:</strong> <em>Preserved tenodesis effect</em> (passive wrist flexion extends the paralyzed fingers) proves UMN localization. Order urgent MRI Brain DWI!' },
+      { t:'2. Useless Hand of Oppenheim (High Cervical Dorsal Column MS)', b:'A C2–C4 Fasciculus Cuneatus demyelinating plaque causes profound proprioceptive loss and writhing fingers (pseudoathetosis) despite <strong>5/5 strength</strong> and <strong>NORMAL UE SNAPs</strong>.' },
+      { t:'3. Inverted Radial Reflex & Finger Escape Sign (C5–C6 Myelopathy)', b:'Tapping the radius yields no brachioradialis contraction (C5–C6 LMN lesion) but triggers brisk finger flexion (C8 UMN hyperreflexia below the lesion). Finger Escape Sign = spontaneous abduction/flexion of the 5th digit.' },
+      { t:'4. Man-in-a-Barrel Syndrome (Bilateral Brachial Diplegia)', b:'Severe bilateral proximal arm weakness with preserved leg strength. <strong>3-Item Differential:</strong> 1) Bilateral ACA–MCA borderzone watershed infarcts (post-hypotension), 2) Cervical ASA infarct / Central Cord Syndrome, 3) Flail-Arm ALS.' },
+      { t:'5. True Neurogenic TOS — Gilliatt-Sumner Hand', b:'Compression of the Lower Trunk (T1 &gt; C8) by a fibrous band from an elongated C7 transverse process / cervical rib causes dramatic selective <strong>APB (thenar) wasting</strong> &gt; FDI/ADM, with a markedly <strong>reduced MABC SNAP</strong>.' },
+      { t:'6. Hirayama Disease (Flexion MRI Mandatory!)', b:'Young male with asymmetric C7–T1 hand/forearm atrophy, cold paresis, and spared brachioradialis ("oblique amyotrophy"). Neutral cervical MRI is frequently normal—<strong>you MUST order Cervical Flexion MRI w/ contrast</strong> to see anterior dural shift.' },
+      { t:'7. Parsonage-Turner Syndrome (Neuralgic Amyotrophy)', b:'Agonizing nocturnal shoulder pain for 1–2 weeks followed by pain resolution and patchy paralysis (classically AIN + Long Thoracic + Suprascapular). Always test <strong>Hepatitis E Virus (HEV)</strong> serology!' },
+      { t:'8. False-Localizing Hand Wasting in High Cervical Myelopathy', b:'Severe C3–C4 spinal cord compression can cause venous stasis ischemia in the C8–T1 anterior horns, producing profound intrinsic hand atrophy ("false localizing sign") far below the actual compression level.' }
+    ];
+
+    const M5_WORKUPS = {
+      myel: { label:'Acute Cervical Myelopathy', img:['Urgent MRI Cervical Spine w/ & w/o contrast','MRI Brain (if MS/NMOSD or Hand Knob mimic)'], ncs:['Defer EMG acutely; monitor FVC/NIF if C3–C5'], lab:['B12, MMA, Copper, HIV, RPR','AQP4-IgG & MOG-IgG, CSF OCBs/IgG index'] },
+      plex: { label:'Brachial Plexopathy / Pancoast / PTS', img:['MRI Brachial Plexus w/ contrast','CT Chest w/ contrast (if Horner/smoker/Pancoast)','Cervical Spine X-ray (if nTOS cervical rib)'], ncs:['UE NCS: LABC, MABC, Sup. Radial, DUC SNAPs','EMG: Rhomboids, Serratus, AIN, Paraspinals'], lab:['Hepatitis E (HEV) IgM/PCR (if PTS)','HbA1c, ESR/CRP'] },
+      mmn: { label:'MMN vs. ALS vs. Hirayama', img:['Cervical Flexion MRI w/ contrast (Hirayama)','Neutral MRI Cervical Spine (rule out CSM)'], ncs:['Multisegment Motor NCS (search for Conduction Block)','Split-Hand Index + 3-region Needle EMG'], lab:['Anti-GM1 IgM antibodies (MMN — treatable w/ IVIG!)','CK, TSH, SPEP/IFE'] },
+      entrap: { label:'Mononeuropathy / Entrapment', img:['Neuromuscular Ultrasound (Median/Ulnar/Radial)','MRI Elbow/Wrist if mass/ganglion suspected'], ncs:['Across-wrist (CTS) or Across-elbow (Cubital) NCS','Check DUC SNAP & watch for Martin-Gruber!'], lab:['HbA1c, TSH, B12, PMP22 (if HNPP suspected)'] },
+      ataxic: { label:'Sensory Ataxic / Pseudoathetotic Hand', img:['MRI Cervical Spine w/ contrast (C2–C4 Cuneatus)','CT Chest / PET-CT (if DRG / Anti-Hu)'], ncs:['UE & LE SNAPs (Normal = Cord; Absent = DRG)'], lab:['B12, MMA, Copper, Vitamin B6','SSA/SSB (Sjögren), Anti-Hu (ANNA-1)'] }
+    };
+
+    let activeM5 = 'myel';
+
+    function initM5() {
+      document.getElementById('m5-pitfalls').innerHTML = M5_PITFALLS.map((p, i) => `
+        <div class="accordion-item ${i === 0 ? 'open' : ''}" id="m5a-${i}">
+          <button class="accordion-header" onclick="document.getElementById('m5a-${i}').classList.toggle('open')">
+            <span>${p.t}</span><span class="acc-arrow">▼</span>
+          </button>
+          <div class="accordion-body">${p.b}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('m5-pills').innerHTML = Object.keys(M5_WORKUPS).map(k => `
+        <button class="btn btn-sm" id="m5p-${k}" onclick="selectM5('${k}')">${M5_WORKUPS[k].label}</button>
+      `).join('');
+      selectM5('myel');
+    }
+
+    function selectM5(k) {
+      activeM5 = k;
+      document.querySelectorAll('#m5-pills .btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('m5p-' + k).classList.add('active');
+      const w = M5_WORKUPS[k];
+      const box = (title, badge, arr) => `
+        <div style="background:var(--bg-surface-2); padding:13px; border-radius:12px; border:1px solid var(--border-subtle);">
+          <div class="badge ${badge}" style="margin-bottom:8px;">${title}</div>
+          <div class="stack" style="gap:6px;">
+            ${arr.map(x => `<label class="check-item" style="background:var(--bg-surface);"><input type="checkbox" class="m5-chk" checked value="${x}"><span>${x}</span></label>`).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('m5-grid').innerHTML =
+        box('Neuroimaging', 'badge-purple', w.img) +
+        box('NCS / EMG', 'badge-pns', w.ncs) +
+        box('Labs & CSF', 'badge-cns', w.lab);
+    }
+
+    function copyM5Workup() {
+      const items = Array.from(document.querySelectorAll('.m5-chk:checked')).map(c => '• ' + c.value);
+      const txt = `NeuroLocalizer Pro UE — ${M5_WORKUPS[activeM5].label} Orders:\n` + items.join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Order summary copied to clipboard!');
+    }
+
+    // =========================================================================
+    // 7. MODULE 6: RESIDENCY BOARD DRILL (12 VIGNETTES)
+    // =========================================================================
+    const M6_CASES = [
+      { cat:'Brain & Cord', stem:'1. A 76-year-old man with atrial fibrillation develops sudden, painless weakness of his right 4th and 5th fingers. Sensation is intact. When the examiner passively flexes his right wrist, his paralyzed fingers smoothly extend (preserved tenodesis effect).', opts:['Right ulnar neuropathy at Guyon\'s canal','Left precentral gyrus "hand knob" cortical infarct','Right C8 radiculopathy','Right posterior interosseous nerve palsy'], ans:1, rat:'Acute isolated ulnar-like finger weakness in an AFib patient with PRESERVED TENODESIS localizes to the contralateral precentral gyrus "omega/epsilon" hand knob.', ncs:'MRI Brain DWI: acute punctate infarct in left precentral gyrus hand knob. NCS normal.', pearl:'Preserved tenodesis proves intact spinal reflex/mechanical arc and differentiates cortical pseudo-peripheral palsy from peripheral nerve lesions.' },
+      { cat:'Brain & Cord', stem:'2. A 62-year-old man reports 6 months of hand clumsiness and dropping keys. On exam, his 5th finger spontaneously drifts into abduction when holding his hands outstretched. Tapping his left radius produces no elbow flexion, but triggers brisk flexion of all left fingers.', opts:['C8–T1 radiculopathy','C5–C6 cervical spondylotic myelopathy','Amyotrophic lateral sclerosis','Left ulnar neuropathy'], ans:1, rat:'Absent brachioradialis jerk with brisk finger flexion = Inverted Radial Reflex (C5–C6 LMN at level + C8 UMN below level), accompanied by the Finger Escape Sign.', ncs:'MRI Cervical Spine: C5–C6 stenosis with "pancake-like" transverse band enhancement.', pearl:'Inverted Radial Reflex + Finger Escape Sign are classic bedside hallmarks of C5–C6 cervical myelopathy.' },
+      { cat:'Brain & Cord', stem:'3. A 28-year-old woman presents with 2 weeks of inability to button her shirt or hold a pen without looking at her right hand. Strength is 5/5 throughout, but with eyes closed her right fingers exhibit continuous slow writhing movements. UE SNAPs are completely normal.', opts:['Sensory ganglionopathy (DRG)','Carpal tunnel syndrome','High cervical dorsal column (Cuneate fasciculus) MS plaque','Left parietal stroke'], ans:2, rat:'5/5 strength + severe pseudoathetosis ("Useless Hand of Oppenheim") + NORMAL UE SNAPs localizes to the ipsilateral high cervical (C2–C4) Fasciculus Cuneatus.', ncs:'MRI C-Spine: C2–C4 dorsolateral T2 wedge lesion. Normal UE SNAPs (preganglionic!).', pearl:'NORMAL SNAPs separate dorsal column myelopathy (Useless Hand of Oppenheim) from DRG ganglionopathy.' },
+      { cat:'Root & Plexus', stem:'4. A 58-year-old heavy smoker presents with 2 months of severe right medial forearm and 4th–5th finger pain, intrinsic hand atrophy, right ptosis/miosis, and an absent right Medial Antebrachial Cutaneous (MABC) SNAP.', opts:['Right ulnar neuropathy at cubital tunnel','Right C8 radiculopathy','Right Pancoast tumor (Lower Trunk brachial plexopathy)','Carpal tunnel syndrome'], ans:2, rat:'Medial arm/hand pain + intrinsic hand atrophy + Horner\'s syndrome + absent MABC SNAP in a smoker localizes to the Lower Trunk (C8–T1) from an apical lung (Pancoast) tumor.', ncs:'Absent MABC & Ulnar D5/DUC SNAPs; urgent CT Chest w/ contrast & MRI Lung Apex.', pearl:'MABC SNAP is the gold-standard electrodiagnostic test for Lower Trunk plexopathy (spared in ulnar neuropathy and C8 root).' },
+      { cat:'Root & Plexus', stem:'5. A 36-year-old man has 10 days of agonizing nocturnal right shoulder pain. As the pain abruptly subsides, he cannot make a round "OK" sign with his right thumb/index finger and develops prominent medial scapular winging on wall push-up.', opts:['C6–C7 disc herniation','Parsonage-Turner syndrome (Neuralgic amyotrophy — AIN + Long Thoracic)','Carpal tunnel syndrome','Spinal accessory nerve injury'], ans:1, rat:'Severe antecedent nocturnal shoulder pain followed by patchy paralysis of AIN (OK-sign failure) + Long Thoracic nerve (medial winged scapula) is classic for Parsonage-Turner Syndrome.', ncs:'EMG: axonal loss in FPL, Pronator Quadratus, and Serratus Anterior. Check Hepatitis E (HEV) serology!', pearl:'Parsonage-Turner Syndrome classically targets AIN, Long Thoracic, and Suprascapular nerves after severe pain resolves.' },
+      { cat:'Peripheral Nerve & NCS', stem:'6. A 44-year-old man wakes up with right wrist and finger drop after sleeping on a park bench. Exam shows 5/5 Triceps, 2/5 Brachioradialis, 1/5 ECRL and EDC, and numbness over the 1st dorsal web space.', opts:['Posterior interosseous nerve (PIN) syndrome','Radial neuropathy at the spiral groove','Posterior cord plexopathy','C7 radiculopathy'], ans:1, rat:'Wrist + finger drop + weak Brachioradialis + 1st web space numbness with SPARED Triceps localizes to the Radial Nerve at the Spiral Groove.', ncs:'Conduction block across spiral groove; reduced Superficial Radial SNAP; normal Triceps EMG.', pearl:'Triceps branches exit in the axilla, so Spiral Groove palsy spares the Triceps.' },
+      { cat:'Peripheral Nerve & NCS', stem:'7. A 50-year-old carpenter develops progressive right finger drop. When asked to extend his wrist, it extends strongly but deviates radially. Triceps and Brachioradialis are 5/5, and sensation is completely normal.', opts:['Radial neuropathy at the spiral groove','Posterior interosseous nerve (PIN) syndrome','C7 radiculopathy','Cortical hand knob infarct'], ans:1, rat:'Finger drop + radial wrist deviation (spared ECRL, weak ECU) + normal Triceps/BR + ZERO sensory loss localizes to the pure motor Posterior Interosseous Nerve (PIN).', ncs:'NORMAL Superficial Radial SNAP; EMG denervation in EDC, ECU, EIP (Normal BR & ECRL).', pearl:'PIN syndrome is pure motor and spares ECRL (causing radial deviation on wrist extension).' },
+      { cat:'Mimics & Traps', stem:'8. A 19-year-old man has 18 months of progressive right hand and forearm atrophy that worsens markedly in cold weather. Exam shows severe ulnar/median hand wasting, spared Brachioradialis, normal sensation, and normal reflexes. Neutral cervical MRI is normal.', opts:['Amyotrophic lateral sclerosis','Hirayama disease (needs Cervical Flexion MRI w/ contrast)','Multifocal motor neuropathy','Cubital tunnel syndrome'], ans:1, rat:'Young male + unilateral C7–T1 hand/forearm atrophy + cold paresis + spared Brachioradialis ("oblique amyotrophy") + normal neutral MRI = Hirayama Disease.', ncs:'Order CERVICAL FLEXION MRI W/ CONTRAST (anterior dural shift + crescentic venous enhancement).', pearl:'Never rule out Hirayama disease on a neutral MRI—flexion MRI with contrast is mandatory!' },
+      { cat:'Root & Plexus', stem:'9. A 34-year-old woman has severe selective wasting of her right thenar eminence (APB), mild FDI/ADM weakness, mild medial forearm tingling, an absent right MABC SNAP, and an elongated C7 transverse process on X-ray.', opts:['Carpal tunnel syndrome','True Neurogenic Thoracic Outlet Syndrome (Gilliatt-Sumner hand)','Ulnar neuropathy at Guyon\'s canal','ALS Split-Hand'], ans:1, rat:'Selective APB > FDI/ADM wasting + absent MABC SNAP + elongated C7 transverse process is the classic Gilliatt-Sumner hand of True Neurogenic TOS (T1 > C8 Lower Trunk).', ncs:'Severely reduced APB CMAP, mild ADM drop, absent MABC SNAP; normal Median D2 SNAP.', pearl:'Unlike Carpal Tunnel Syndrome, True nTOS drops the MABC SNAP and spares Median D2 SNAP.' },
+      { cat:'Mimics & Traps', stem:'10. A 52-year-old man has 1 year of progressive asymmetric left wrist and finger drop with zero sensory loss and preserved reflexes. NCS shows focal motor conduction block across the left forearm with completely normal SNAPs, and serum anti-GM1 IgM is positive.', opts:['Amyotrophic lateral sclerosis','Multifocal Motor Neuropathy (MMN)','PIN syndrome','CIDP'], ans:1, rat:'Progressive asymmetric pure motor weakness + focal motor conduction block outside entrapment sites + normal SNAPs + anti-GM1 IgM = Multifocal Motor Neuropathy.', ncs:'Motor conduction block (>50% area drop) with normal SNAPs; responds dramatically to IVIG!', pearl:'MMN is a critical TREATABLE mimic of ALS—steroids can worsen MMN, so treat with IVIG!' },
+      { cat:'Peripheral Nerve & NCS', stem:'11. A 48-year-old man has numbness in his medial 1.5 fingers AND the dorsal medial aspect of his hand. Exam shows a positive Froment\'s sign, weak FDP to the 5th digit, and a reduced Dorsal Ulnar Cutaneous (DUC) SNAP.', opts:['Ulnar neuropathy at Guyon\'s canal','Ulnar neuropathy at the cubital tunnel (elbow)','C8 radiculopathy','Lower trunk plexopathy'], ans:1, rat:'Dorsal medial hand numbness (DUC territory) + weak FDP 4/5 + reduced DUC SNAP rules OUT Guyon\'s canal (wrist) and localizes to the Cubital Tunnel (elbow).', ncs:'Conduction velocity slowing (>10 m/s drop) across elbow; reduced Ulnar D5 & DUC SNAPs.', pearl:'The DUC nerve branches 5 cm proximal to the wrist—its involvement proves a lesion proximal to Guyon\'s canal.' },
+      { cat:'Peripheral Nerve & NCS', stem:'12. A 55-year-old woman undergoing NCS for carpal tunnel syndrome shows a prolonged median distal motor latency (6.2 ms), a supranormal median forearm conduction velocity of 76 m/s, and an initial positive deflection on elbow stimulation.', opts:['Technical temperature artifact','Martin-Gruber anastomosis coexisting with Carpal Tunnel Syndrome','Riche-Cannieu anastomosis','Conduction block in the forearm'], ans:1, rat:'In CTS + Martin-Gruber anastomosis, median fibers crossing to the ulnar nerve in the forearm bypass the carpal tunnel on elbow stimulation, causing an initial positive dip and falsely fast forearm CV.', ncs:'Confirm by stimulating ulnar nerve at wrist/elbow while recording APB/FDI.', pearl:'Supranormal median forearm CV (>70 m/s) + initial positive deflection on elbow stimulation in CTS = Martin-Gruber Anastomosis!' }
+    ];
+
+    let qList = [...M6_CASES], qIdx = 0, qScore = 0, qStreak = 0, qAns = false, activeCat = 'All';
+
+    function initM6() {
+      const cats = ['All', 'Brain & Cord', 'Root & Plexus', 'Peripheral Nerve & NCS', 'Mimics & Traps'];
+      document.getElementById('m6-filters').innerHTML = cats.map(c => `
+        <button class="btn btn-sm ${c === 'All' ? 'active' : ''}" onclick="filterM6('${c}', this)">${c}</button>
+      `).join('');
+      loadQ();
+    }
+
+    function filterM6(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('#m6-filters .btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      qList = cat === 'All' ? [...M6_CASES] : M6_CASES.filter(x => x.cat === cat);
+      qIdx = 0; qScore = 0; qStreak = 0;
+      loadQ();
+    }
+
+    function restartQuiz() { qIdx = 0; qScore = 0; qStreak = 0; loadQ(); }
+
+    function loadQ() {
+      qAns = false;
+      document.getElementById('quiz-box').style.display = 'flex';
+      document.getElementById('quiz-done').style.display = 'none';
+      document.getElementById('q-fb').style.display = 'none';
+      document.getElementById('q-next').style.display = 'none';
+
+      const c = qList[qIdx];
+      document.getElementById('q-num').textContent = `Case ${qIdx + 1} of ${qList.length}`;
+      document.getElementById('q-cat').textContent = c.cat;
+      document.getElementById('q-stem').textContent = c.stem;
+      document.getElementById('q-score').textContent = `Score: ${qScore} / ${qList.length}`;
+      document.getElementById('q-streak').textContent = `Streak: ${qStreak} 🔥`;
+
+      document.getElementById('q-opts').innerHTML = c.opts.map((o, i) => `
+        <button class="quiz-opt" id="qo-${i}" onclick="answerQ(${i})">
+          <span class="quiz-letter">${String.fromCharCode(65 + i)}</span><span>${o}</span>
+        </button>
+      `).join('');
+    }
+
+    function answerQ(i) {
+      if (qAns) return;
+      qAns = true;
+      const c = qList[qIdx];
+      const ok = i === c.ans;
+      if (ok) { qScore++; qStreak++; } else { qStreak = 0; }
+
+      document.getElementById('q-score').textContent = `Score: ${qScore} / ${qList.length}`;
+      document.getElementById('q-streak').textContent = `Streak: ${qStreak} 🔥`;
+
+      c.opts.forEach((_, idx) => {
+        const b = document.getElementById('qo-' + idx);
+        b.disabled = true;
+        if (idx === c.ans) b.classList.add('correct');
+        else if (idx === i && !ok) b.classList.add('wrong');
+      });
+
+      const fb = document.getElementById('q-fb');
+      fb.style.display = 'flex';
+      fb.innerHTML = `
+        <div class="callout ${ok ? 'callout-pns' : 'callout-red'}">
+          <strong>${ok ? '✓ Correct Localization!' : '✗ Incorrect — Review Localization'}</strong>
+          <p style="margin-top:4px;">${c.rat}</p>
+        </div>
+        <div class="callout callout-purple"><strong>Expected MRI / NCS Findings:</strong> ${c.ncs}</div>
+        <div class="callout callout-amber"><strong>💡 Board Pearl:</strong> ${c.pearl}</div>
+      `;
+
+      const nxt = document.getElementById('q-next');
+      nxt.style.display = 'inline-block';
+      nxt.textContent = qIdx === qList.length - 1 ? 'View Final Score →' : 'Next Case →';
+    }
+
+    function nextQ() {
+      if (qIdx < qList.length - 1) { qIdx++; loadQ(); }
+      else {
+        document.getElementById('quiz-box').style.display = 'none';
+        document.getElementById('quiz-done').style.display = 'block';
+        const pct = Math.round((qScore / qList.length) * 100);
+        document.getElementById('q-final').textContent = `You scored ${qScore} / ${qList.length} (${pct}%) on the ${activeCat} Upper Extremity Board Drill.`;
+      }
+    }
+
+    // =========================================================================
+    // 8. INITIALIZE ALL 6 MODULES
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderM1Presets();
+      applyM1Preset('hand_knob');
+      initM2Cord();
+      selectPlex('lower');
+      runWristDrop();
+      runIntrinsic();
+      initM3Roots();
+      initM4();
+      initM5();
+      initM6();
+    });
+  </script>
+  <script>
+    /* Keep the chosen light/dark theme when switching between pages */
+    (function () {
+      try {
+        if (localStorage.getItem('nl-theme') === 'light' && document.documentElement.getAttribute('data-theme') === 'dark') toggleTheme();
+        var orig = toggleTheme;
+        toggleTheme = function () { orig(); try { localStorage.setItem('nl-theme', document.documentElement.getAttribute('data-theme')); } catch (e) {} };
+      } catch (e) {}
+    })();
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>

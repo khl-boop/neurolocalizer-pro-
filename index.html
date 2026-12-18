@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#111827" />
-  <meta name="description" content="Offline lower extremity neurologic localization guide" />
+  <meta name="description" content="Offline upper and lower extremity neurologic localization guide" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -568,6 +568,14 @@
       transition: all 0.25s ease;
     }
     #toast.show { opacity: 1; transform: translateY(0); }
+      /* Region switch (lower / upper extremity) */
+    .header-top { flex-wrap: wrap; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .region-switch { display: flex; padding: 3px; gap: 3px; background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: 11px; }
+    .region-switch a { padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); text-decoration: none; white-space: nowrap; }
+    .region-switch a:hover { color: var(--text-primary); }
+    .region-switch a[aria-current="page"] { background: var(--cns); color: #fff; }
+    .region-switch a:focus-visible, .theme-btn:focus-visible { outline: 2px solid var(--cns); outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -585,9 +593,12 @@
             <p>Paresis • Paresthesia • Proprioception <span>| Bedside, MRI &amp; NCS/EMG</span></p>
           </div>
         </div>
-        <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">
-          <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
-        </button>
+        <div class="hdr-actions">
+          <nav class="region-switch" aria-label="Body region"><a href="./" aria-current="page">Lower limb</a><a href="upper.html">Upper limb</a></nav>
+          <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">
+            <span id="themeIcon">☀️</span> <span id="themeText">Light Mode</span>
+          </button>
+        </div>
       </div>
 
       <!-- 6-Tab Navigation Bar -->
@@ -2159,6 +2170,14 @@
     });
   </script>
   <script>
+    /* Keep the chosen light/dark theme when switching between pages */
+    (function () {
+      try {
+        if (localStorage.getItem('nl-theme') === 'light' && document.documentElement.getAttribute('data-theme') === 'dark') toggleTheme();
+        var orig = toggleTheme;
+        toggleTheme = function () { orig(); try { localStorage.setItem('nl-theme', document.documentElement.getAttribute('data-theme')); } catch (e) {} };
+      } catch (e) {}
+    })();
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
     }
